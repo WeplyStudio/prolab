@@ -3,11 +3,11 @@ import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 
 const TICKER_ITEMS = [
   'AUTOMATED ESCROW VAULT',
-  'BI-FAST INSTANT PAYOUT',
+  'ESCROW FEE FROM 0.75%',
+  '0% MANUAL PAYMENT OPTION',
   '100% SOURCE CODE OWNERSHIP',
   '3-STAGE MILESTONE RELEASE',
-  'VERIFIED INDONESIAN ENGINEERS',
-  'FLAT 5% COMMISSION',
+  'VERIFIED PRO & VIP ENGINEERS',
 ];
 
 export const InfiniteTextTicker: React.FC = () => {

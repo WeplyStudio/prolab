@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { X, ShieldCheck, Lock, ArrowDownLeft, CheckCircle2 } from 'lucide-react';
+import { X, ShieldCheck, Lock, ArrowDownLeft, CheckCircle2, ArrowUpRight, Clock } from 'lucide-react';
 import { EscrowTransaction } from '../types/prolab';
-import { formatRupiah } from '../utils/marketplaceLogic';
+import { formatRupiah, getWithdrawalOperatingStatus } from '../utils/marketplaceLogic';
 
 interface EscrowWalletModalProps {
   isOpen: boolean;
@@ -9,6 +9,8 @@ interface EscrowWalletModalProps {
   escrowBalance: number;
   transactions: EscrowTransaction[];
   onSimulateDeposit: (amount: number) => void;
+  onOpenDashboardWallet?: () => void;
+  isSignedIn?: boolean;
 }
 
 export const EscrowWalletModal: React.FC<EscrowWalletModalProps> = ({
@@ -17,7 +19,11 @@ export const EscrowWalletModal: React.FC<EscrowWalletModalProps> = ({
   escrowBalance,
   transactions,
   onSimulateDeposit,
+  onOpenDashboardWallet,
+  isSignedIn = false,
 }) => {
+  const withdrawalSchedule = getWithdrawalOperatingStatus();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -42,13 +48,15 @@ export const EscrowWalletModal: React.FC<EscrowWalletModalProps> = ({
           <div>
             <div className="flex items-center gap-1.5 text-xs font-mono text-neutral-500 dark:text-neutral-400 mb-1">
               <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>PROLAB ESCROW VAULT · REKENING BERSAMA [SIMULASI]</span>
+              <span>
+                PROLAB ESCROW VAULT · {isSignedIn ? 'DOMPET TERHUBUNG' : 'PRATINJAU DOMPET'}
+              </span>
             </div>
             <h2
               id="escrow-wallet-title"
               className="text-lg font-semibold text-[#0A0A0A] dark:text-white"
             >
-              Dompet Escrow &amp; Ledger Transaksi
+              Dompet Escrow &amp; Penarikan Dana
             </h2>
           </div>
 
@@ -68,32 +76,37 @@ export const EscrowWalletModal: React.FC<EscrowWalletModalProps> = ({
             <div>
               <div className="text-xs text-neutral-600 dark:text-neutral-400 mb-1 flex items-center gap-1.5">
                 <Lock aria-hidden="true" className="w-3.5 h-3.5 text-[#0A0A0A] dark:text-white" />
-                <span>Saldo Dana Dijamin di Rekening Bersama</span>
+                <span>Saldo Dompet Prolab</span>
               </div>
               <div className="font-mono text-2xl font-bold text-[#0A0A0A] dark:text-white tabular-nums">
                 {formatRupiah(escrowBalance)}
               </div>
               <div className="text-[11px] text-neutral-500 mt-1">
-                Rekening kustodian terpisah · Pencairan otomatis via BI-FAST
+                Deposit otomatis instan · Penarikan manual Admin 06:00 - 23:00 WIB
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => onSimulateDeposit(5_000_000)}
+              onClick={() => onSimulateDeposit(500_000)}
               className="min-h-[44px] px-4 py-2 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-mono font-semibold text-white dark:text-[#0A0A0A] inline-flex items-center gap-1.5 shrink-0"
             >
               <ArrowDownLeft aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>+ Top Up Rp 5.000.000</span>
+              <span>+ Deposit Rp 500.000</span>
             </button>
+          </div>
+
+          <div className="p-3.5 border border-[#E5E5E3] dark:border-white/[0.12] text-xs text-neutral-600 dark:text-neutral-300 flex items-start gap-2.5">
+            <Clock aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5 text-[#0A0A0A] dark:text-white" />
+            <span>{withdrawalSchedule.statusMessage}</span>
           </div>
 
           {/* Ledger History */}
           <div>
             <h3 className="text-xs font-mono font-semibold text-neutral-600 dark:text-neutral-300 mb-2.5">
-              MUTASI &amp; KUNCI MILESTONE TERBARU ({transactions.length}) [CONTOH]
+              MUTASI TRANSAKSI TERBARU ({transactions.length})
             </h3>
-            <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12] max-h-60 overflow-y-auto">
+            <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12] max-h-56 overflow-y-auto">
               {transactions.map((tx) => (
                 <div
                   key={tx.id}
@@ -132,7 +145,22 @@ export const EscrowWalletModal: React.FC<EscrowWalletModalProps> = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-end">
+        <div className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.12] flex flex-wrap items-center justify-between gap-3">
+          {onOpenDashboardWallet ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenDashboardWallet();
+              }}
+              className="min-h-[44px] px-4 py-2 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-mono font-semibold inline-flex items-center gap-2"
+            >
+              <span>Buka Dompet &amp; Penarikan di Dashboard</span>
+              <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
+            </button>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             onClick={onClose}

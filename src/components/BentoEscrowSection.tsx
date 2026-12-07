@@ -30,7 +30,7 @@ export const BentoEscrowSection: React.FC<BentoEscrowSectionProps> = ({
       ref={sectionRef}
       id="how-it-works"
       aria-labelledby="bento-escrow-heading"
-      className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
     >
       <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
         {/* Geometric Crosshair Intersection Markers */}
@@ -58,7 +58,7 @@ export const BentoEscrowSection: React.FC<BentoEscrowSectionProps> = ({
           <div className="lg:col-span-7 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12] flex flex-col justify-between gap-6">
             <div>
               <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                02 / How it Works
+                03 / Escrow
               </div>
               <h2
                 id="bento-escrow-heading"

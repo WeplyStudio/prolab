@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   RotateCcw,
-  RefreshCw,
-  AlertTriangle,
   ArrowUpRight,
   Check,
+  ChevronDown,
+  Zap,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
@@ -30,7 +30,7 @@ interface ProjectExplorerProps {
 const BUDGET_RANGES: { id: BudgetRangeId; label: string }[] = [
   { id: 'all', label: 'Semua Budget' },
   { id: 'under_10m', label: '< Rp 10 Juta' },
-  { id: '10m_30m', label: 'Rp 10 Jt - Rp 30 Jt' },
+  { id: '10m_30m', label: 'Rp 10 Jt - 30 Jt' },
   { id: 'above_30m', label: '> Rp 30 Juta' },
 ];
 
@@ -53,8 +53,6 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
   userBidProjectIds,
   onOpenPostProject,
 }) => {
-  const [dataViewState, setDataViewState] = useState<'ready' | 'loading' | 'error'>('ready');
-
   const hasActiveFilters =
     filters.searchQuery.trim() !== '' ||
     filters.category !== 'All' ||
@@ -72,13 +70,6 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
     }
   };
 
-  const handleRefreshFeed = () => {
-    setDataViewState('loading');
-    setTimeout(() => {
-      setDataViewState('ready');
-    }, 350);
-  };
-
   const featuredProject = projects.length > 0 ? projects[0] : null;
   const gridProjects = projects.length > 1 ? projects.slice(1) : [];
 
@@ -86,7 +77,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
     <section
       id="explore-projects"
       aria-labelledby="explorer-heading"
-      className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
     >
       <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
         {/* Geometric Crosshair Intersection Markers */}
@@ -111,56 +102,54 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           transition={{ duration: 0.55, ease: EASE_OUT }}
           className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
         >
-          <div className="lg:col-span-8 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
+          <div className="lg:col-span-8 p-6 sm:p-10 lg:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
             <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
               01 / Projects
             </div>
             <h2
               id="explorer-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
+              className="text-2xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
             >
               Curated Engineering Tenders
             </h2>
           </div>
 
-          <div className="lg:col-span-4 p-8 sm:p-12 flex flex-col justify-between gap-4 bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-            <span className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="lg:col-span-4 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-4 bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
+            <span className="font-mono text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
               {projects.length} dari {totalProjectsCount} tender terbuka
             </span>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={handleRefreshFeed}
-                aria-label="Segarkan daftar proyek"
-                className="min-h-[38px] px-3 py-1.5 border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A] text-xs font-mono text-neutral-600 dark:text-neutral-300 hover:text-[#0A0A0A] dark:hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                onClick={onOpenPostProject}
+                className="min-h-[42px] px-4 py-2 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium inline-flex items-center gap-2 transition-colors"
               >
-                <RefreshCw aria-hidden="true" className="w-3.5 h-3.5" />
-                <span>Refresh</span>
+                <span>Buat Proyek</span>
+                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
               </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setDataViewState((prev) => (prev === 'error' ? 'ready' : 'error'))
-                }
-                aria-label="Simulasikan atau pulihkan status gangguan jaringan"
-                className="min-h-[38px] px-3 py-1.5 border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A] text-xs font-mono text-neutral-600 dark:text-neutral-300 hover:text-[#0A0A0A] dark:hover:text-white inline-flex items-center gap-1.5 transition-colors"
-              >
-                <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5" />
-                <span>{dataViewState === 'error' ? 'Pulihkan' : 'Uji Error'}</span>
-              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="min-h-[42px] px-3.5 py-2 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-xs font-mono text-[#0A0A0A] dark:text-white hover:border-[#0A0A0A] dark:hover:border-white inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>Reset Filter</span>
+                </button>
+              )}
             </div>
           </div>
         </motion.div>
 
-        {/* 2. Single-Line Geometric Filter Bar */}
+        {/* 2. Architectural Responsive Filter Bar (Zero Floating Slashes) */}
         <aside
           aria-label="Filter Proyek"
-          className="border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/70 dark:bg-[#111111]/70 px-6 sm:px-10 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          className="border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/70 dark:bg-[#111111]/70 flex flex-col lg:flex-row lg:items-stretch justify-between"
         >
           {/* Left: Status Tabs */}
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="px-4 sm:px-8 lg:px-10 py-3 flex items-center gap-1.5 flex-wrap border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
             {STATUS_OPTIONS.map((st) => {
               const active = filters.status === st;
               return (
@@ -168,7 +157,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   key={st}
                   type="button"
                   onClick={() => onUpdateFilters({ status: st })}
-                  className={`min-h-[36px] px-3.5 py-1 text-xs font-mono transition-colors whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 text-xs font-mono transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] font-medium'
                       : 'text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white'
@@ -180,161 +169,161 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
             })}
           </div>
 
-          {/* Right: Compact Selects */}
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="filter-budget" className="text-neutral-400 dark:text-neutral-500">
-                Budget:
-              </label>
-              <select
-                id="filter-budget"
-                value={filters.budgetRange}
-                onChange={(e) =>
-                  onUpdateFilters({ budgetRange: e.target.value as BudgetRangeId })
-                }
-                className="min-h-[36px] bg-transparent text-[#0A0A0A] dark:text-white font-medium focus:outline-none"
+          {/* Right: Crisp Hairline Select Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-[#E5E5E3] dark:divide-white/[0.12] lg:border-l border-[#E5E5E3] dark:border-white/[0.12] text-xs font-mono">
+            {/* Budget Select */}
+            <div className="relative flex items-center justify-between lg:justify-start gap-2 px-4 sm:px-5 py-2.5 lg:py-0 min-h-[44px]">
+              <label
+                htmlFor="filter-budget"
+                className="text-neutral-400 dark:text-neutral-500 shrink-0"
               >
-                {BUDGET_RANGES.map((range) => (
+                Budget
+              </label>
+              <div className="relative flex items-center">
+                <select
+                  id="filter-budget"
+                  value={filters.budgetRange}
+                  onChange={(e) =>
+                    onUpdateFilters({ budgetRange: e.target.value as BudgetRangeId })
+                  }
+                  className="appearance-none bg-transparent pr-6 py-1 text-right lg:text-left text-[#0A0A0A] dark:text-white font-medium focus:outline-none cursor-pointer"
+                >
+                  {BUDGET_RANGES.map((range) => (
+                    <option
+                      key={range.id}
+                      value={range.id}
+                      className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
+                    >
+                      {range.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 text-neutral-400 pointer-events-none absolute right-0"
+                />
+              </div>
+            </div>
+
+            {/* Stack Select */}
+            <div className="relative flex items-center justify-between lg:justify-start gap-2 px-4 sm:px-5 py-2.5 lg:py-0 min-h-[44px]">
+              <label
+                htmlFor="filter-stack"
+                className="text-neutral-400 dark:text-neutral-500 shrink-0"
+              >
+                Stack
+              </label>
+              <div className="relative flex items-center">
+                <select
+                  id="filter-stack"
+                  value={activeTechValue}
+                  onChange={(e) => handleSelectTech(e.target.value)}
+                  className="appearance-none bg-transparent pr-6 py-1 text-right lg:text-left text-[#0A0A0A] dark:text-white font-medium focus:outline-none cursor-pointer"
+                >
                   <option
-                    key={range.id}
-                    value={range.id}
-                    className="bg-white dark:bg-[#0A0A0A]"
+                    value="ALL"
+                    className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
                   >
-                    {range.label}
+                    Semua Stack
                   </option>
-                ))}
-              </select>
+                  {AVAILABLE_TECH_STACKS.map((tech) => (
+                    <option
+                      key={tech}
+                      value={tech}
+                      className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
+                    >
+                      {tech}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 text-neutral-400 pointer-events-none absolute right-0"
+                />
+              </div>
             </div>
 
-            <span aria-hidden="true" className="text-neutral-300 dark:text-white/15">
-              /
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="filter-stack" className="text-neutral-400 dark:text-neutral-500">
-                Stack:
-              </label>
-              <select
-                id="filter-stack"
-                value={activeTechValue}
-                onChange={(e) => handleSelectTech(e.target.value)}
-                className="min-h-[36px] bg-transparent text-[#0A0A0A] dark:text-white font-medium focus:outline-none"
+            {/* Sort Select */}
+            <div className="relative flex items-center justify-between lg:justify-start gap-2 px-4 sm:px-5 py-2.5 lg:py-0 min-h-[44px]">
+              <label
+                htmlFor="sort-projects"
+                className="text-neutral-400 dark:text-neutral-500 shrink-0"
               >
-                <option value="ALL" className="bg-white dark:bg-[#0A0A0A]">
-                  Semua Stack
-                </option>
-                {AVAILABLE_TECH_STACKS.map((tech) => (
+                Sort
+              </label>
+              <div className="relative flex items-center">
+                <select
+                  id="sort-projects"
+                  value={filters.sortBy}
+                  onChange={(e) =>
+                    onUpdateFilters({
+                      sortBy: e.target.value as FilterState['sortBy'],
+                    })
+                  }
+                  className="appearance-none bg-transparent pr-6 py-1 text-right lg:text-left text-[#0A0A0A] dark:text-white font-medium focus:outline-none cursor-pointer"
+                >
                   <option
-                    key={tech}
-                    value={tech}
-                    className="bg-white dark:bg-[#0A0A0A]"
+                    value="newest"
+                    className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
                   >
-                    {tech}
+                    Terbaru
                   </option>
-                ))}
-              </select>
+                  <option
+                    value="budget_high"
+                    className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
+                  >
+                    Budget Tertinggi
+                  </option>
+                  <option
+                    value="fewest_bids"
+                    className="bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white"
+                  >
+                    Bid Terendah
+                  </option>
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 text-neutral-400 pointer-events-none absolute right-0"
+                />
+              </div>
             </div>
-
-            <span aria-hidden="true" className="text-neutral-300 dark:text-white/15">
-              /
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="sort-projects" className="text-neutral-400 dark:text-neutral-500">
-                Sort:
-              </label>
-              <select
-                id="sort-projects"
-                value={filters.sortBy}
-                onChange={(e) =>
-                  onUpdateFilters({
-                    sortBy: e.target.value as FilterState['sortBy'],
-                  })
-                }
-                className="min-h-[36px] bg-transparent text-[#0A0A0A] dark:text-white font-medium focus:outline-none"
-              >
-                <option value="newest" className="bg-white dark:bg-[#0A0A0A]">
-                  Terbaru
-                </option>
-                <option value="budget_high" className="bg-white dark:bg-[#0A0A0A]">
-                  Budget Tertinggi
-                </option>
-                <option value="fewest_bids" className="bg-white dark:bg-[#0A0A0A]">
-                  Bid Terendah
-                </option>
-              </select>
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={onResetFilters}
-                className="min-h-[36px] px-2 inline-flex items-center gap-1 text-xs font-mono text-[#0A0A0A] dark:text-white underline underline-offset-4"
-              >
-                <RotateCcw aria-hidden="true" className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            )}
           </div>
         </aside>
 
         {/* 3. Contiguous Spacious Project Showcase Grid */}
         <div className="bg-white dark:bg-[#0A0A0A]">
-          {dataViewState === 'loading' ? (
-            <div role="status" aria-live="polite" className="p-16 text-center">
-              <RefreshCw
-                aria-hidden="true"
-                className="w-6 h-6 text-[#0A0A0A] dark:text-white animate-spin mx-auto mb-3"
-              />
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white mb-1">
-                Memuat pembaruan daftar proyek...
-              </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Menyinkronkan proposal bid dan status Rekening Bersama.
-              </p>
-            </div>
-          ) : dataViewState === 'error' ? (
-            <div role="alert" className="p-16 text-center bg-[#F7F7F5] dark:bg-[#111111]">
-              <AlertTriangle
-                aria-hidden="true"
-                className="w-7 h-7 text-[#0A0A0A] dark:text-white mx-auto mb-3"
-              />
+          {projects.length === 0 ? (
+            <div className="p-10 sm:p-16 text-center">
               <h3 className="text-lg font-medium text-[#0A0A0A] dark:text-white mb-2">
-                Gagal Menyinkronkan Daftar Tender Proyek
-              </h3>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-md mx-auto mb-6">
-                Penyebab: Koneksi ke endpoint antrean tender terputus sementara (Simulasi Error State).
-              </p>
-              <button
-                type="button"
-                onClick={() => setDataViewState('ready')}
-                className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors"
-              >
-                Muat Ulang Data Proyek
-              </button>
-            </div>
-          ) : projects.length === 0 ? (
-            <div className="p-16 text-center">
-              <h3 className="text-lg font-medium text-[#0A0A0A] dark:text-white mb-2">
-                Tidak ada proyek yang sesuai dengan filter saat ini
+                {totalProjectsCount === 0
+                  ? 'Belum ada tender proyek terbuka saat ini'
+                  : 'Tidak ada proyek yang sesuai dengan filter saat ini'}
               </h3>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 max-w-md mx-auto mb-6">
-                Penyebab: Kombinasi filter kategori, rentang anggaran, atau teknologi terlalu spesifik. Reset filter atau buat tender baru.
+                {totalProjectsCount === 0
+                  ? 'Proyek live yang dipublikasikan oleh pembuat proyek Prolab akan tampil otomatis di sini. Mulai buat proyek pertama Anda sekarang.'
+                  : 'Kombinasi filter kategori, rentang anggaran, atau teknologi belum menemukan proyek aktif. Reset filter atau buat tender baru.'}
               </p>
               <div className="flex items-center justify-center gap-3 flex-wrap">
-                <button
-                  type="button"
-                  onClick={onResetFilters}
-                  className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors"
-                >
-                  Reset Semua Filter
-                </button>
+                {totalProjectsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={onResetFilters}
+                    className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors"
+                  >
+                    Reset Semua Filter
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenPostProject}
-                  className="min-h-[44px] px-5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] text-[#0A0A0A] dark:text-white text-xs font-mono font-medium transition-colors"
+                  className={`min-h-[44px] px-5 py-2.5 text-xs font-mono font-medium transition-colors ${
+                    totalProjectsCount === 0
+                      ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]'
+                      : 'border border-[#E5E5E3] dark:border-white/[0.16] text-[#0A0A0A] dark:text-white'
+                  }`}
                 >
-                  Post Proyek Baru
+                  Buat Proyek Baru
                 </button>
               </div>
             </div>
@@ -349,18 +338,26 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   transition={{ duration: 0.55, ease: EASE_OUT }}
                   className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12] hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors"
                 >
-                  <div className="lg:col-span-8 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12] flex flex-col justify-between gap-6">
+                  <div className="lg:col-span-8 p-6 sm:p-10 lg:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12] flex flex-col justify-between gap-6">
                     <div>
-                      <div className="flex items-center justify-between gap-2 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
-                        <span>
-                          {featuredProject.code} · {featuredProject.category}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {featuredProject.isBoosted && (
+                            <span className="px-2 py-0.5 bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A] font-semibold inline-flex items-center gap-1">
+                              <Zap aria-hidden="true" className="w-3 h-3" />
+                              <span>BOOSTED</span>
+                            </span>
+                          )}
+                          <span>
+                            {featuredProject.code} · {featuredProject.category}
+                          </span>
+                        </div>
                         <span className="text-[#0A0A0A] dark:text-white font-medium">
                           {featuredProject.status}
                         </span>
                       </div>
 
-                      <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white leading-snug mb-3">
+                      <h3 className="text-xl sm:text-3xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white leading-snug mb-3">
                         <button
                           type="button"
                           onClick={() => onSelectProject(featuredProject)}
@@ -381,12 +378,12 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   </div>
 
                   {/* Right 4 Columns: Spacious Budget & Action Cell */}
-                  <div className="lg:col-span-4 p-8 sm:p-12 flex flex-col justify-between gap-8 bg-[#F7F7F5]/35 dark:bg-[#111111]/35">
+                  <div className="lg:col-span-4 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-6 sm:gap-8 bg-[#F7F7F5]/35 dark:bg-[#111111]/35">
                     <div>
                       <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-2">
                         Estimasi Budget
                       </div>
-                      <div className="font-mono text-xl sm:text-2xl font-medium text-[#0A0A0A] dark:text-white tabular-nums">
+                      <div className="font-mono text-lg sm:text-2xl font-medium text-[#0A0A0A] dark:text-white tabular-nums">
                         {formatBudgetRange(
                           featuredProject.budgetMin,
                           featuredProject.budgetMax
@@ -405,7 +402,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                           : `Place Bid ${featuredProject.code}`
                       }
                       onClick={() => onSelectProject(featuredProject)}
-                      className="min-h-[46px] w-full px-6 py-3 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors flex items-center justify-between"
+                      className="min-h-[46px] w-full px-5 py-3 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors flex items-center justify-between"
                     >
                       {userBidProjectIds.includes(featuredProject.id) ? (
                         <>
@@ -423,11 +420,21 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                 </motion.article>
               )}
 
-              {/* 3-Column Spacious Geometric Grid (Minimalist: Category, Title, Stack, Price + Action) */}
+              {/* 3-Column Spacious Geometric Grid */}
               {gridProjects.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
                   {gridProjects.map((project, idx) => {
                     const hasUserBid = userBidProjectIds.includes(project.id);
+                    const totalCells = gridProjects.length + 1;
+                    const mdRows = Math.ceil(totalCells / 2);
+                    const lgRows = Math.ceil(totalCells / 3);
+                    const isLastMdRow = Math.floor(idx / 2) === mdRows - 1;
+                    const isLastLgRow = Math.floor(idx / 3) === lgRows - 1;
+                    const mdBorderRight = idx % 2 === 0 ? 'md:border-r' : 'md:border-r-0';
+                    const lgBorderRight = (idx + 1) % 3 !== 0 ? 'lg:border-r' : 'lg:border-r-0';
+                    const mdBorderBottom = !isLastMdRow ? 'md:border-b' : 'md:border-b-0';
+                    const lgBorderBottom = !isLastLgRow ? 'lg:border-b' : 'lg:border-b-0';
+
                     return (
                       <motion.article
                         key={project.id}
@@ -435,16 +442,19 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                         viewport={{ once: false, amount: 0.15 }}
                         transition={{ duration: 0.5, delay: (idx % 3) * 0.06, ease: EASE_OUT }}
-                        className={`p-8 sm:p-10 flex flex-col justify-between gap-10 hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors border-[#E5E5E3] dark:border-white/[0.12] ${
-                          idx < gridProjects.length - 1 ? 'md:border-b lg:border-b' : ''
-                        } ${(idx + 1) % 3 !== 0 ? 'lg:border-r' : ''} ${
-                          (idx + 1) % 2 !== 0 ? 'md:border-r lg:border-r' : 'md:border-r-0'
-                        }`}
+                        className={`p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-8 sm:gap-10 hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors border-[#E5E5E3] dark:border-white/[0.12] ${mdBorderRight} ${lgBorderRight} ${mdBorderBottom} ${lgBorderBottom}`}
                       >
                         <div>
-                          {/* 1. Quiet Monospace Header */}
-                          <div className="flex items-center justify-between gap-2 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
-                            <span>{project.category}</span>
+                          <div className="flex items-center justify-between gap-2 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4 flex-wrap">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {project.isBoosted && (
+                                <span className="px-2 py-0.5 bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A] font-semibold inline-flex items-center gap-1">
+                                  <Zap aria-hidden="true" className="w-3 h-3" />
+                                  <span>BOOSTED</span>
+                                </span>
+                              )}
+                              <span>{project.category}</span>
+                            </div>
                             <span
                               className={
                                 project.status === 'Urgent'
@@ -456,7 +466,6 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                             </span>
                           </div>
 
-                          {/* 2. Clean Title */}
                           <h3 className="text-lg font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-white leading-snug mb-4">
                             <button
                               type="button"
@@ -467,13 +476,11 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                             </button>
                           </h3>
 
-                          {/* 3. Unboxed Tech Stack Line */}
                           <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 truncate">
                             {project.techStack.join(' · ')}
                           </div>
                         </div>
 
-                        {/* 4. Spacious Hairline Footer Row */}
                         <div className="pt-5 border-t border-[#E5E5E3] dark:border-white/[0.1] flex items-center justify-between gap-3">
                           <div className="font-mono text-xs sm:text-sm font-medium text-[#0A0A0A] dark:text-white tabular-nums">
                             {formatBudgetRange(project.budgetMin, project.budgetMax)}
@@ -512,7 +519,9 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     viewport={{ once: false, amount: 0.15 }}
                     transition={{ duration: 0.5, delay: 0.12, ease: EASE_OUT }}
-                    className="p-8 sm:p-10 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 flex flex-col justify-between gap-10 border-[#E5E5E3] dark:border-white/[0.12]"
+                    className={`p-6 sm:p-8 lg:p-10 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 flex flex-col justify-between gap-8 sm:gap-10 border-[#E5E5E3] dark:border-white/[0.12] ${
+                      gridProjects.length % 2 === 0 ? 'md:border-r' : 'md:border-r-0'
+                    } ${(gridProjects.length + 1) % 3 !== 0 ? 'lg:border-r' : 'lg:border-r-0'}`}
                   >
                     <div>
                       <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">

@@ -1,0 +1,1310 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Reusable Hardened Global Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'weply.my.id@gmail.com'
+      );
+    }
+
+    function isFounderEmail() {
+      return isVerifiedUser() &&
+        'email' in request.auth.token &&
+        request.auth.token.email.lower() == 'matchboxdevelopment@gmail.com';
+    }
+
+    function hasRestrictedFounderRole(data) {
+      return (
+        ('freelanceRole' in data && data.freelanceRole is string && data.freelanceRole.lower().matches('.*(founder|pendiri).*')) ||
+        ('customRoleTitle' in data && data.customRoleTitle is string && data.customRoleTitle.lower().matches('.*(founder|pendiri).*'))
+      );
+    }
+
+    function getUserPrivate(userId) {
+      return get(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isNotBlacklisted(userId) {
+      return !exists(/databases/$(database)/documents/users/$(userId)) ||
+        !('isBlacklisted' in getUserPrivate(userId).data) ||
+        getUserPrivate(userId).data.isBlacklisted == false;
+    }
+
+    function getProject(projectId) {
+      return get(/databases/$(database)/documents/projects/$(projectId));
+    }
+
+    function getPublicProfile(userId) {
+      return get(/databases/$(database)/documents/publicProfiles/$(userId));
+    }
+
+    function getProjectChat(chatId) {
+      return get(/databases/$(database)/documents/projectChats/$(chatId));
+    }
+
+    function getRecruitment(recruitmentId) {
+      return get(/databases/$(database)/documents/recruitments/$(recruitmentId));
+    }
+
+    function getBoostLimitForPlan(plan) {
+      return plan == 'unlimited_649k' ? 5 : (plan == 'growth_329k' ? 3 : (plan == 'starter_199k' ? 1 : 0));
+    }
+
+    function getTeamMaxAccountsForPlan(plan) {
+      return plan == 'unlimited_649k' ? 10 : (plan == 'growth_329k' ? 5 : (plan == 'starter_199k' ? 3 : 1));
+    }
+
+    function getContractLimitForPlan(plan) {
+      return plan == 'unlimited_649k' ? 3 : (plan == 'growth_329k' ? 1 : 0);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'subscriptionPlan', 'walletBalance', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'accountRole', 'onboardingCompleted',
+        'monthlyProjectVolume', 'primarySkillCategory', 'specialties',
+        'subscriptionPlan', 'freelancerPlan',
+        'walletBalance', 'moderationStrikes', 'lastViolationMonth', 'moderationWarning',
+        'deletionNoticeSentAt', 'scheduledDeletionAt', 'isBlacklisted',
+        'boostCreditsUsed', 'contractsGeneratedCount',
+        'subscriptionUpdatedAt', 'freelancerPlanUpdatedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      (!('accountRole' in data) || data.accountRole in ['creator', 'freelancer']) &&
+      (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+      (!('monthlyProjectVolume' in data) || (data.monthlyProjectVolume is string && data.monthlyProjectVolume.size() <= 40)) &&
+      (!('primarySkillCategory' in data) || (data.primarySkillCategory is string && data.primarySkillCategory.size() <= 40)) &&
+      (!('specialties' in data) || (data.specialties is list && data.specialties.size() <= 10 && (data.specialties.size() == 0 || (data.specialties[0] is string && data.specialties[0].size() <= 40)))) &&
+      data.subscriptionPlan in ['free', 'starter_199k', 'growth_329k', 'unlimited_649k'] &&
+      (!('freelancerPlan' in data) || data.freelancerPlan in ['free', 'freelancer_79k', 'freelancer_199k', 'freelancer_399k']) &&
+      data.walletBalance is number && data.walletBalance >= 0 && data.walletBalance <= 10000000000 &&
+      (!('moderationStrikes' in data) || (data.moderationStrikes is number && data.moderationStrikes >= 0 && data.moderationStrikes <= 100)) &&
+      (!('lastViolationMonth' in data) || (data.lastViolationMonth is string && data.lastViolationMonth.size() <= 7)) &&
+      (!('moderationWarning' in data) || (data.moderationWarning is string && data.moderationWarning.size() <= 400)) &&
+      (!('deletionNoticeSentAt' in data) || data.deletionNoticeSentAt is timestamp) &&
+      (!('scheduledDeletionAt' in data) || data.scheduledDeletionAt is timestamp) &&
+      (!('isBlacklisted' in data) || data.isBlacklisted is bool) &&
+      (!('boostCreditsUsed' in data) || (data.boostCreditsUsed is number && data.boostCreditsUsed >= 0 && data.boostCreditsUsed <= 1000)) &&
+      (!('contractsGeneratedCount' in data) || (data.contractsGeneratedCount is number && data.contractsGeneratedCount >= 0 && data.contractsGeneratedCount <= 1000)) &&
+      (!('subscriptionUpdatedAt' in data) || data.subscriptionUpdatedAt is timestamp) &&
+      (!('freelancerPlanUpdatedAt' in data) || data.freelancerPlanUpdatedAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'photoURL', 'freelanceEnabled', 'isDirectoryVisible',
+        'freelanceRole', 'customRoleTitle', 'hourlyRate', 'location', 'bio',
+        'skills', 'completedProjects', 'onTimeRate', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'slug', 'displayName', 'photoURL', 'accountRole', 'companyName', 'industry', 'creatorPlan',
+        'isProlabTeam', 'freelanceEnabled', 'isDirectoryVisible',
+        'freelanceRole', 'primarySkillCategory', 'customRoleTitle', 'hourlyRate', 'location', 'bio',
+        'skills', 'experienceYears', 'freelancerPlan', 'isVerifiedPremium',
+        'totalProjectEarnings', 'ratingAverage', 'ratingCount', 'projectHistory',
+        'completedProjects', 'onTimeRate', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      (!('slug' in data) || (data.slug is string && data.slug.size() <= 100)) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      data.photoURL is string && data.photoURL.size() <= 500 &&
+      (!('accountRole' in data) || data.accountRole in ['creator', 'freelancer']) &&
+      (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 100)) &&
+      (!('industry' in data) || (data.industry is string && data.industry.size() <= 60)) &&
+      (!('creatorPlan' in data) || data.creatorPlan in ['free', 'starter_199k', 'growth_329k', 'unlimited_649k']) &&
+      (!('isProlabTeam' in data) || data.isProlabTeam is bool) &&
+      data.freelanceEnabled is bool &&
+      data.isDirectoryVisible is bool &&
+      data.freelanceRole is string && data.freelanceRole.size() >= 1 && data.freelanceRole.size() <= 80 &&
+      (!('primarySkillCategory' in data) || (data.primarySkillCategory is string && data.primarySkillCategory.size() <= 40)) &&
+      data.customRoleTitle is string && data.customRoleTitle.size() <= 80 &&
+      data.hourlyRate is number &&
+      (data.freelanceEnabled == false || data.hourlyRate >= 20000) &&
+      data.hourlyRate >= 0 && data.hourlyRate <= 50000000 &&
+      data.location is string && data.location.size() <= 80 &&
+      data.bio is string && data.bio.size() <= 400 &&
+      data.skills is list && data.skills.size() <= 10 &&
+      (data.skills.size() == 0 || (data.skills[0] is string && data.skills[0].size() <= 40)) &&
+      (!('experienceYears' in data) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 60)) &&
+      (!('freelancerPlan' in data) || data.freelancerPlan in ['free', 'freelancer_79k', 'freelancer_199k', 'freelancer_399k']) &&
+      (!('isVerifiedPremium' in data) || data.isVerifiedPremium is bool) &&
+      (!('totalProjectEarnings' in data) || (data.totalProjectEarnings is number && data.totalProjectEarnings >= 0 && data.totalProjectEarnings <= 1000000000000)) &&
+      (!('ratingAverage' in data) || (data.ratingAverage is number && data.ratingAverage >= 0 && data.ratingAverage <= 5)) &&
+      (!('ratingCount' in data) || (data.ratingCount is number && data.ratingCount >= 0 && data.ratingCount <= 1000000)) &&
+      (!('projectHistory' in data) || (data.projectHistory is list && data.projectHistory.size() <= 12 && (data.projectHistory.size() == 0 || data.projectHistory[0] is map))) &&
+      data.completedProjects is number && data.completedProjects >= 0 && data.completedProjects <= 100000 &&
+      data.onTimeRate is string && data.onTimeRate.size() <= 20 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'id', 'code', 'ownerId', 'ownerName', 'title', 'description', 'category',
+        'recruitmentMode', 'singlePersonOnly', 'roles', 'minHourlyRate',
+        'totalEstimatedBudget', 'feeRatePercent', 'paymentMethod', 'mutualAgreementNote',
+        'monthKey', 'status', 'visibility', 'bidsCount', 'deadlineDays', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'code', 'ownerId', 'ownerName', 'title', 'description', 'category',
+        'recruitmentMode', 'singlePersonOnly', 'roles', 'minHourlyRate', 'maxBidHourlyRate',
+        'totalEstimatedBudget', 'feeRatePercent', 'paymentMethod',
+        'escrowDepositPercent', 'escrowDepositAmount', 'escrowDepositStatus', 'cancellationStatus',
+        'mutualAgreementNote',
+        'monthKey', 'status', 'violationReason', 'assignedFreelancerId', 'assignedFreelancerName',
+        'ratedByOwner', 'visibility', 'bidsCount', 'deadlineDays',
+        'isBoosted', 'boostedAt', 'teamMemberEmails',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.code is string && data.code.size() >= 3 && data.code.size() <= 24 && data.code.matches('^[A-Z0-9\\-]+$') &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      data.title is string && data.title.size() >= 5 && data.title.size() <= 140 &&
+      data.description is string && data.description.size() >= 15 && data.description.size() <= 2500 &&
+      data.category in ['Web Dev', 'Mobile Apps', 'UI/UX', 'Automation/API', 'AI Integration'] &&
+      data.recruitmentMode in ['open_bidding', 'direct_recruitment'] &&
+      data.singlePersonOnly is bool &&
+      data.roles is list && data.roles.size() >= 1 && data.roles.size() <= 8 &&
+      data.roles[0] is map &&
+      data.roles[0].hourlyRate is number && data.roles[0].hourlyRate >= 20000 &&
+      data.minHourlyRate is number && data.minHourlyRate >= 20000 && data.minHourlyRate <= 50000000 &&
+      (!('maxBidHourlyRate' in data) || (data.maxBidHourlyRate is number && data.maxBidHourlyRate > 30000 && data.maxBidHourlyRate <= 500000)) &&
+      data.totalEstimatedBudget is number && data.totalEstimatedBudget >= 20000 && data.totalEstimatedBudget <= 5000000000 &&
+      data.feeRatePercent in [0, 0.75, 1.5, 2.5, 3.5, 5] &&
+      data.paymentMethod in ['auto_escrow', 'manual_external'] &&
+      (!('escrowDepositPercent' in data) || (data.escrowDepositPercent is number && data.escrowDepositPercent >= 0 && data.escrowDepositPercent <= 100)) &&
+      (!('escrowDepositAmount' in data) || (data.escrowDepositAmount is number && data.escrowDepositAmount >= 0 && data.escrowDepositAmount <= 5000000000)) &&
+      (!('escrowDepositStatus' in data) || data.escrowDepositStatus in ['not_applicable', 'deposited', 'refunded']) &&
+      (!('cancellationStatus' in data) || data.cancellationStatus in ['none', 'pending_admin_review', 'approved_refunded', 'rejected']) &&
+      data.mutualAgreementNote is string && data.mutualAgreementNote.size() <= 300 &&
+      data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+      data.status in ['open', 'in_progress', 'completed', 'cancelled', 'blocked_violation'] &&
+      (!('violationReason' in data) || (data.violationReason is string && data.violationReason.size() <= 240)) &&
+      (!('assignedFreelancerId' in data) || (data.assignedFreelancerId is string && data.assignedFreelancerId.size() <= 128)) &&
+      (!('assignedFreelancerName' in data) || (data.assignedFreelancerName is string && data.assignedFreelancerName.size() <= 100)) &&
+      (!('ratedByOwner' in data) || data.ratedByOwner is bool) &&
+      data.visibility in ['public', 'private'] &&
+      data.bidsCount is number && data.bidsCount >= 0 && data.bidsCount <= 10000 &&
+      data.deadlineDays is number && data.deadlineDays >= 1 && data.deadlineDays <= 365 &&
+      (!('isBoosted' in data) || data.isBoosted is bool) &&
+      (!('boostedAt' in data) || data.boostedAt is timestamp) &&
+      (!('teamMemberEmails' in data) || (data.teamMemberEmails is list && data.teamMemberEmails.size() <= 9 && (data.teamMemberEmails.size() == 0 || (data.teamMemberEmails[0] is string && data.teamMemberEmails[0].size() <= 180)))) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBid(data) {
+      return data.keys().hasAll([
+        'projectId', 'projectOwnerId', 'bidderId', 'bidderName', 'roleName',
+        'hourlyRate', 'estimatedHours', 'totalBidAmount', 'feeRatePercent',
+        'paymentMethod', 'mutualAgreementAccepted', 'coverLetter', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'projectId', 'projectOwnerId', 'bidderId', 'bidderName', 'roleName',
+        'hourlyRate', 'estimatedHours', 'totalBidAmount', 'feeRatePercent',
+        'paymentMethod', 'mutualAgreementAccepted', 'coverLetter', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.projectId) &&
+      isValidId(data.projectOwnerId) &&
+      isValidId(data.bidderId) &&
+      data.bidderName is string && data.bidderName.size() >= 1 && data.bidderName.size() <= 100 &&
+      data.roleName is string && data.roleName.size() >= 2 && data.roleName.size() <= 80 &&
+      data.hourlyRate is number && data.hourlyRate >= 20000 && data.hourlyRate <= 500000 &&
+      data.estimatedHours is number && data.estimatedHours >= 1 && data.estimatedHours <= 5000 &&
+      data.totalBidAmount is number && data.totalBidAmount >= 20000 && data.totalBidAmount <= 5000000000 &&
+      data.feeRatePercent in [0, 0.75, 1.5, 2.5, 5] &&
+      data.paymentMethod in ['auto_escrow', 'manual_external'] &&
+      data.mutualAgreementAccepted is bool &&
+      data.coverLetter is string && data.coverLetter.size() >= 15 && data.coverLetter.size() <= 1500 &&
+      data.status in ['pending', 'accepted', 'rejected', 'withdrawn'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidRecruitment(data) {
+      return data.keys().hasAll([
+        'projectId', 'projectTitle', 'ownerId', 'ownerName', 'freelancerId',
+        'freelancerName', 'roleName', 'hourlyRate', 'estimatedHours',
+        'totalOfferAmount', 'feeRatePercent', 'paymentMethod',
+        'ownerPaymentAgreed', 'freelancerPaymentAgreed', 'message', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'projectId', 'projectTitle', 'ownerId', 'ownerName', 'freelancerId',
+        'freelancerName', 'roleName', 'hourlyRate', 'estimatedHours',
+        'totalOfferAmount', 'feeRatePercent', 'paymentMethod',
+        'ownerPaymentAgreed', 'freelancerPaymentAgreed', 'message', 'status',
+        'ratedByOwner', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.projectId) &&
+      data.projectTitle is string && data.projectTitle.size() >= 3 && data.projectTitle.size() <= 140 &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      isValidId(data.freelancerId) &&
+      data.freelancerName is string && data.freelancerName.size() >= 1 && data.freelancerName.size() <= 100 &&
+      data.roleName is string && data.roleName.size() >= 2 && data.roleName.size() <= 80 &&
+      data.hourlyRate is number && data.hourlyRate >= 20000 && data.hourlyRate <= 500000 &&
+      data.estimatedHours is number && data.estimatedHours >= 1 && data.estimatedHours <= 5000 &&
+      data.totalOfferAmount is number && data.totalOfferAmount >= 20000 && data.totalOfferAmount <= 5000000000 &&
+      data.feeRatePercent in [0, 0.75, 1.5, 2.5, 3.5] &&
+      data.paymentMethod in ['auto_escrow', 'manual_external'] &&
+      data.ownerPaymentAgreed is bool &&
+      data.freelancerPaymentAgreed is bool &&
+      data.message is string && data.message.size() <= 800 &&
+      data.status in ['pending', 'accepted', 'declined', 'cancelled', 'completed'] &&
+      (!('ratedByOwner' in data) || data.ratedByOwner is bool) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectChat(data) {
+      return data.keys().hasAll([
+        'id', 'projectId', 'projectTitle', 'ownerId', 'ownerName',
+        'freelancerId', 'freelancerName', 'sourceType', 'lastMessageText',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'projectId', 'projectTitle', 'ownerId', 'ownerName',
+        'freelancerId', 'freelancerName', 'sourceType', 'recruitmentId',
+        'lastMessageText', 'lastMessageAt', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.projectId) &&
+      data.projectTitle is string && data.projectTitle.size() >= 3 && data.projectTitle.size() <= 140 &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      isValidId(data.freelancerId) &&
+      data.freelancerName is string && data.freelancerName.size() >= 1 && data.freelancerName.size() <= 100 &&
+      data.ownerId != data.freelancerId &&
+      data.sourceType in ['bid_project', 'direct_recruitment'] &&
+      (!('recruitmentId' in data) || (data.recruitmentId is string && data.recruitmentId.size() <= 128)) &&
+      data.lastMessageText is string && data.lastMessageText.size() <= 240 &&
+      (!('lastMessageAt' in data) || data.lastMessageAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectChatMessage(data) {
+      return data.keys().hasAll([
+        'chatId', 'projectId', 'ownerId', 'freelancerId', 'senderId',
+        'senderName', 'senderRole', 'text', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'chatId', 'projectId', 'ownerId', 'freelancerId', 'senderId',
+        'senderName', 'senderRole', 'text', 'createdAt'
+      ]) &&
+      isValidId(data.chatId) &&
+      isValidId(data.projectId) &&
+      isValidId(data.ownerId) &&
+      isValidId(data.freelancerId) &&
+      isValidId(data.senderId) &&
+      data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+      data.senderRole in ['creator', 'freelancer'] &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 1200 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidCancellationRequest(data) {
+      return data.keys().hasAll([
+        'id', 'projectId', 'projectCode', 'projectTitle', 'ownerId', 'ownerName',
+        'paymentMethod', 'totalProjectBudget', 'escrowDepositAmount',
+        'cancellationFeePercent', 'cancellationFeeAmount', 'refundAmount',
+        'reason', 'status', 'adminNote', 'reviewedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'projectId', 'projectCode', 'projectTitle', 'ownerId', 'ownerName',
+        'paymentMethod', 'totalProjectBudget', 'escrowDepositAmount',
+        'cancellationFeePercent', 'cancellationFeeAmount', 'refundAmount',
+        'reason', 'status', 'adminNote', 'reviewedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.projectId) &&
+      data.projectCode is string && data.projectCode.size() >= 3 && data.projectCode.size() <= 24 && data.projectCode.matches('^[A-Z0-9\\-]+$') &&
+      data.projectTitle is string && data.projectTitle.size() >= 3 && data.projectTitle.size() <= 140 &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      data.paymentMethod in ['auto_escrow', 'manual_external'] &&
+      data.totalProjectBudget is number && data.totalProjectBudget >= 20000 && data.totalProjectBudget <= 5000000000 &&
+      data.escrowDepositAmount is number && data.escrowDepositAmount >= 0 && data.escrowDepositAmount <= 5000000000 &&
+      data.cancellationFeePercent in [0, 3] &&
+      data.cancellationFeeAmount is number && data.cancellationFeeAmount >= 0 && data.cancellationFeeAmount <= 5000000000 &&
+      data.refundAmount is number && data.refundAmount >= 0 && data.refundAmount <= 5000000000 &&
+      data.reason is string && data.reason.size() >= 10 && data.reason.size() <= 1000 &&
+      data.status in ['pending_admin_review', 'approved_refunded', 'rejected'] &&
+      data.adminNote is string && data.adminNote.size() <= 400 &&
+      data.reviewedBy is string && data.reviewedBy.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFreelancerReview(data) {
+      return data.keys().hasAll([
+        'freelancerId', 'reviewerId', 'reviewerName', 'projectId',
+        'projectTitle', 'projectValue', 'rating', 'comment', 'sourceType', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'freelancerId', 'reviewerId', 'reviewerName', 'projectId',
+        'projectTitle', 'projectValue', 'rating', 'comment', 'sourceType', 'createdAt'
+      ]) &&
+      isValidId(data.freelancerId) &&
+      isValidId(data.reviewerId) &&
+      data.reviewerName is string && data.reviewerName.size() >= 1 && data.reviewerName.size() <= 100 &&
+      isValidId(data.projectId) &&
+      data.projectTitle is string && data.projectTitle.size() >= 3 && data.projectTitle.size() <= 140 &&
+      data.projectValue is number && data.projectValue >= 20000 && data.projectValue <= 5000000000 &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 600 &&
+      data.sourceType in ['bid_project', 'direct_recruitment'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidBlacklistedEmail(data) {
+      return data.keys().hasAll([
+        'emailKey', 'userId', 'email', 'reason', 'firstViolationMonth',
+        'secondViolationMonth', 'deletionNoticeSentAt', 'scheduledDeletionAt', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'emailKey', 'userId', 'email', 'reason', 'firstViolationMonth',
+        'secondViolationMonth', 'deletionNoticeSentAt', 'scheduledDeletionAt', 'createdAt'
+      ]) &&
+      isValidId(data.emailKey) &&
+      isValidId(data.userId) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+      data.reason is string && data.reason.size() >= 5 && data.reason.size() <= 300 &&
+      data.firstViolationMonth is string && data.firstViolationMonth.size() == 7 &&
+      data.secondViolationMonth is string && data.secondViolationMonth.size() == 7 &&
+      data.deletionNoticeSentAt is timestamp &&
+      data.scheduledDeletionAt is timestamp &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidModerationLog(data) {
+      return data.keys().hasAll([
+        'userId', 'userEmail', 'monthKey', 'projectTitle', 'detectedCategory',
+        'matchedTerms', 'strikeNumber', 'actionTaken', 'emailNoticeSubject', 'emailNoticeBody', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'userEmail', 'monthKey', 'projectTitle', 'detectedCategory',
+        'matchedTerms', 'strikeNumber', 'actionTaken', 'emailNoticeSubject', 'emailNoticeBody', 'createdAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 180 &&
+      data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+      data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 140 &&
+      data.detectedCategory in ['gambling', 'pornography', 'both'] &&
+      data.matchedTerms is list && data.matchedTerms.size() >= 1 && data.matchedTerms.size() <= 10 &&
+      data.matchedTerms[0] is string && data.matchedTerms[0].size() <= 40 &&
+      data.strikeNumber is number && data.strikeNumber >= 1 && data.strikeNumber <= 100 &&
+      data.actionTaken in ['blocked_and_quota_deducted', 'deletion_notice_and_blacklisted'] &&
+      data.emailNoticeSubject is string && data.emailNoticeSubject.size() <= 200 &&
+      data.emailNoticeBody is string && data.emailNoticeBody.size() <= 800 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidWalletTransaction(data) {
+      return data.keys().hasAll([
+        'userId', 'userName', 'referenceCode', 'type', 'amount',
+        'bankName', 'accountNumber', 'accountHolder', 'note', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'userName', 'referenceCode', 'type', 'amount',
+        'bankName', 'accountNumber', 'accountHolder', 'note', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+      data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 32 && data.referenceCode.matches('^[A-Z0-9\\-]+$') &&
+      data.type in ['deposit_auto', 'withdrawal_manual', 'subscription_payment', 'escrow_deposit', 'escrow_refund'] &&
+      data.amount is number && data.amount >= 0 && data.amount <= 5000000000 &&
+      data.bankName is string && data.bankName.size() <= 60 &&
+      data.accountNumber is string && data.accountNumber.size() <= 40 &&
+      data.accountHolder is string && data.accountHolder.size() <= 100 &&
+      data.note is string && data.note.size() <= 240 &&
+      data.status in ['completed', 'pending_admin_review', 'rejected'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectTeam(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'ownerName', 'ownerEmail', 'name',
+        'maxAccounts', 'members', 'memberEmails', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'ownerName', 'ownerEmail', 'name',
+        'maxAccounts', 'members', 'memberEmails', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 180 &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+      data.maxAccounts in [3, 5, 10] &&
+      data.members is list && data.members.size() <= 9 &&
+      (data.members.size() == 0 || (data.members[0] is map && data.members[0].email is string && data.members[0].email.size() >= 3 && data.members[0].email.size() <= 180)) &&
+      data.memberEmails is list && data.memberEmails.size() <= 9 &&
+      (data.memberEmails.size() == 0 || (data.memberEmails[0] is string && data.memberEmails[0].size() >= 3 && data.memberEmails[0].size() <= 180)) &&
+      data.members.size() == data.memberEmails.size() &&
+      data.members.size() + 1 <= data.maxAccounts &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectContract(data) {
+      return data.keys().hasAll([
+        'id', 'contractNumber', 'projectId', 'projectCode', 'projectTitle',
+        'ownerId', 'ownerName', 'clientEntityName', 'freelancerId', 'freelancerName',
+        'jurisdictionCity', 'paymentMethod', 'totalValue', 'deadlineDays',
+        'customClauses', 'contractBody', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'contractNumber', 'projectId', 'projectCode', 'projectTitle',
+        'ownerId', 'ownerName', 'clientEntityName', 'freelancerId', 'freelancerName',
+        'jurisdictionCity', 'paymentMethod', 'totalValue', 'deadlineDays',
+        'customClauses', 'contractBody', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.contractNumber is string && data.contractNumber.size() >= 5 && data.contractNumber.size() <= 36 && data.contractNumber.matches('^[A-Z0-9\\-]+$') &&
+      isValidId(data.projectId) &&
+      data.projectCode is string && data.projectCode.size() >= 3 && data.projectCode.size() <= 24 && data.projectCode.matches('^[A-Z0-9\\-]+$') &&
+      data.projectTitle is string && data.projectTitle.size() >= 3 && data.projectTitle.size() <= 140 &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+      data.clientEntityName is string && data.clientEntityName.size() >= 2 && data.clientEntityName.size() <= 120 &&
+      data.freelancerId is string && data.freelancerId.size() <= 128 &&
+      data.freelancerName is string && data.freelancerName.size() >= 1 && data.freelancerName.size() <= 100 &&
+      data.jurisdictionCity is string && data.jurisdictionCity.size() >= 2 && data.jurisdictionCity.size() <= 80 &&
+      data.paymentMethod in ['auto_escrow', 'manual_external'] &&
+      data.totalValue is number && data.totalValue >= 20000 && data.totalValue <= 5000000000 &&
+      data.deadlineDays is number && data.deadlineDays >= 1 && data.deadlineDays <= 365 &&
+      data.customClauses is string && data.customClauses.size() <= 1000 &&
+      data.contractBody is string && data.contractBody.size() >= 50 && data.contractBody.size() <= 12000 &&
+      data.status in ['draft', 'issued'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Private User Profiles (PII Isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPrivate(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().subscriptionPlan == 'free' &&
+        (!('freelancerPlan' in incoming()) || incoming().freelancerPlan == 'free') &&
+        (!('onboardingCompleted' in incoming()) || incoming().onboardingCompleted == false) &&
+        incoming().walletBalance == 0 &&
+        (!('moderationStrikes' in incoming()) || incoming().moderationStrikes == 0) &&
+        (!('isBlacklisted' in incoming()) || incoming().isBlacklisted == false) &&
+        (!('boostCreditsUsed' in incoming()) || incoming().boostCreditsUsed == 0) &&
+        (!('contractsGeneratedCount' in incoming()) || incoming().contractsGeneratedCount == 0) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPrivate(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action: Complete /starter onboarding stepper (non-blacklisted)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            incoming().onboardingCompleted == true &&
+            incoming().accountRole in ['creator', 'freelancer'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'accountRole', 'onboardingCompleted', 'monthlyProjectVolume',
+              'primarySkillCategory', 'specialties', 'updatedAt'
+            ])) ||
+          // Action: Update display name (non-blacklisted)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+          // Action: Activate client subscription plan (non-blacklisted, non-freelancer)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            (!('accountRole' in existing()) || existing().accountRole != 'freelancer') &&
+            incoming().subscriptionUpdatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['subscriptionPlan', 'subscriptionUpdatedAt', 'walletBalance', 'updatedAt'])) ||
+          // Action: Activate freelancer subscription plan (non-blacklisted, non-creator)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            (!('accountRole' in existing()) || existing().accountRole != 'creator') &&
+            incoming().freelancerPlanUpdatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['freelancerPlan', 'freelancerPlanUpdatedAt', 'walletBalance', 'updatedAt'])) ||
+          // Action: Consume 1 Project Boost credit (strictly capped by Pro=1, Scale=3, Unlimited=5)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            incoming().boostCreditsUsed == (('boostCreditsUsed' in existing()) ? existing().boostCreditsUsed + 1 : 1) &&
+            incoming().boostCreditsUsed <= getBoostLimitForPlan(existing().subscriptionPlan) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['boostCreditsUsed', 'updatedAt'])) ||
+          // Action: Consume 1 Auto Contract credit (strictly capped by Scale=1, Unlimited=3)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            incoming().contractsGeneratedCount == (('contractsGeneratedCount' in existing()) ? existing().contractsGeneratedCount + 1 : 1) &&
+            incoming().contractsGeneratedCount <= getContractLimitForPlan(existing().subscriptionPlan) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['contractsGeneratedCount', 'updatedAt'])) ||
+          // Action: Automatic deposit, escrow deposit deduction, or manual withdrawal balance update (non-blacklisted)
+          (isOwner(userId) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['walletBalance', 'updatedAt'])) ||
+          // Action: Record escalating moderation strike (strictly monotonically increasing, never self-cleared)
+          (isOwner(userId) &&
+            incoming().moderationStrikes == (('moderationStrikes' in existing()) ? existing().moderationStrikes + 1 : 1) &&
+            (!('isBlacklisted' in existing()) || existing().isBlacklisted == false || incoming().isBlacklisted == true) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'moderationStrikes', 'lastViolationMonth', 'moderationWarning',
+              'deletionNoticeSentAt', 'scheduledDeletionAt', 'isBlacklisted', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if false;
+    }
+
+    // Public Freelancer Directory Profiles (Zero PII)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin() || (resource != null && existing().isDirectoryVisible == true));
+      allow list: if resource.data.isDirectoryVisible == true || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPublicProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        (!('accountRole' in incoming()) || incoming().accountRole != 'creator' || incoming().freelanceEnabled == false) &&
+        (!hasRestrictedFounderRole(incoming()) || isFounderEmail() || isAdmin()) &&
+        (!('isProlabTeam' in incoming()) || incoming().isProlabTeam == false || isFounderEmail() || isAdmin()) &&
+        incoming().completedProjects == 0 &&
+        (!('totalProjectEarnings' in incoming()) || incoming().totalProjectEarnings == 0) &&
+        (!('ratingCount' in incoming()) || incoming().ratingCount == 0) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (!('accountRole' in incoming()) || incoming().accountRole != 'creator' || incoming().freelanceEnabled == false) &&
+        (!hasRestrictedFounderRole(incoming()) || isFounderEmail() || isAdmin()) &&
+        (!('isProlabTeam' in incoming()) || incoming().isProlabTeam == (('isProlabTeam' in existing()) ? existing().isProlabTeam : false) || isFounderEmail() || isAdmin()) && (
+          isAdmin() ||
+          // Action: User edits own profile (freelancer or creator identity) (non-blacklisted)
+          (isOwner(userId) &&
+            isNotBlacklisted(request.auth.uid) &&
+            (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+              !('accountRole' in getUserPrivate(request.auth.uid).data) ||
+              getUserPrivate(request.auth.uid).data.accountRole != 'creator' ||
+              (incoming().freelanceEnabled == false && (!('accountRole' in incoming()) || incoming().accountRole == 'creator'))) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'slug', 'displayName', 'photoURL', 'accountRole', 'companyName', 'industry',
+              'isProlabTeam', 'freelanceEnabled', 'isDirectoryVisible',
+              'freelanceRole', 'primarySkillCategory', 'customRoleTitle', 'hourlyRate', 'location', 'bio', 'skills',
+              'experienceYears', 'updatedAt'
+            ])) ||
+          // Action: Sync creator subscription tier to public profile when creator subscribes (non-blacklisted)
+          (isOwner(userId) &&
+            isNotBlacklisted(request.auth.uid) &&
+            'creatorPlan' in incoming() &&
+            (!('accountRole' in existing()) || existing().accountRole != 'freelancer') &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionPlan == incoming().creatorPlan &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'creatorPlan', 'updatedAt'
+            ])) ||
+          // Action: Sync verified premium badge when freelancer subscribes (non-blacklisted)
+          (isOwner(userId) &&
+            isNotBlacklisted(request.auth.uid) &&
+            'freelancerPlan' in incoming() &&
+            'isVerifiedPremium' in incoming() &&
+            (!('accountRole' in existing()) || existing().accountRole != 'creator') &&
+            (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+              !('accountRole' in getUserPrivate(request.auth.uid).data) ||
+              getUserPrivate(request.auth.uid).data.accountRole != 'creator') &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.freelancerPlan == incoming().freelancerPlan &&
+            ((incoming().freelancerPlan == 'free' && incoming().isVerifiedPremium == false) ||
+              (incoming().freelancerPlan in ['freelancer_79k', 'freelancer_199k', 'freelancer_399k'] && incoming().isVerifiedPremium == true)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'freelancerPlan', 'isVerifiedPremium', 'updatedAt'
+            ])) ||
+          // Action: Disable directory visibility upon blacklist
+          (isOwner(userId) &&
+            incoming().freelanceEnabled == false &&
+            incoming().isDirectoryVisible == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['freelanceEnabled', 'isDirectoryVisible', 'updatedAt'])) ||
+          // Action: Project owner updates freelancer rating/earnings/history after completing a project
+          (request.auth.uid != userId &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().completedProjects == existing().completedProjects + 1 &&
+            incoming().ratingCount == (('ratingCount' in existing()) ? existing().ratingCount + 1 : 1) &&
+            incoming().totalProjectEarnings >= (('totalProjectEarnings' in existing()) ? existing().totalProjectEarnings : 0) &&
+            incoming().totalProjectEarnings <= (('totalProjectEarnings' in existing()) ? existing().totalProjectEarnings : 0) + 5000000000 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'completedProjects', 'totalProjectEarnings', 'ratingAverage',
+              'ratingCount', 'projectHistory', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if false;
+    }
+
+    // Projects Collection
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        isAdmin() ||
+        (resource != null && (
+          existing().visibility == 'public' ||
+          (isSignedIn() && existing().ownerId == request.auth.uid) ||
+          (isSignedIn() && 'assignedFreelancerId' in existing() && existing().assignedFreelancerId == request.auth.uid) ||
+          (isVerifiedUser() && 'teamMemberEmails' in existing() && existing().teamMemberEmails is list && request.auth.token.email.lower() in existing().teamMemberEmails)
+        ))
+      );
+      allow list: if resource.data.visibility == 'public' ||
+        (isSignedIn() && resource.data.ownerId == request.auth.uid) ||
+        (isSignedIn() && resource.data.assignedFreelancerId == request.auth.uid) ||
+        (isVerifiedUser() && request.auth.token.email.lower() in resource.data.teamMemberEmails) ||
+        isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().id == projectId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().bidsCount == 0 &&
+        (!('isBoosted' in incoming()) || incoming().isBoosted == false) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        (!('accountRole' in getUserPrivate(request.auth.uid).data) || getUserPrivate(request.auth.uid).data.accountRole != 'freelancer') &&
+        isNotBlacklisted(request.auth.uid) && (
+          // Standard valid open project (enforces >= 50% Escrow deposit when using auto_escrow)
+          (incoming().status == 'open' &&
+            'maxBidHourlyRate' in incoming() &&
+            incoming().maxBidHourlyRate > 30000 &&
+            incoming().maxBidHourlyRate <= 500000 &&
+            (!('cancellationStatus' in incoming()) || incoming().cancellationStatus == 'none') && (
+              (incoming().paymentMethod == 'manual_external' &&
+                incoming().feeRatePercent == 0 &&
+                (!('escrowDepositAmount' in incoming()) || incoming().escrowDepositAmount == 0) &&
+                (!('escrowDepositStatus' in incoming()) || incoming().escrowDepositStatus == 'not_applicable')) ||
+              (incoming().paymentMethod == 'auto_escrow' &&
+                'escrowDepositPercent' in incoming() &&
+                incoming().escrowDepositPercent >= 50 &&
+                incoming().escrowDepositPercent <= 100 &&
+                'escrowDepositAmount' in incoming() &&
+                incoming().escrowDepositAmount * 2 >= incoming().totalEstimatedBudget &&
+                incoming().escrowDepositStatus == 'deposited' && (
+                  (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'starter_199k' && incoming().feeRatePercent == 2.5) ||
+                  (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'growth_329k' && incoming().feeRatePercent == 1.5) ||
+                  (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'unlimited_649k' && incoming().feeRatePercent == 0.75) ||
+                  (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'free' && (
+                    (incoming().recruitmentMode == 'open_bidding' && incoming().feeRatePercent == 5) ||
+                    (incoming().recruitmentMode == 'direct_recruitment' && incoming().feeRatePercent == 3.5)
+                  ))
+                ))
+            )) ||
+          // Blocked prohibited project (consumes 1 monthly quota slot while staying private & non-running)
+          (incoming().status == 'blocked_violation' &&
+            incoming().visibility == 'private' &&
+            'violationReason' in incoming() &&
+            incoming().violationReason.size() >= 5)
+        );
+
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().monthKey == existing().monthKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action: Owner updates non-terminal project details, assigns freelancer, or marks completed
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            existing().status in ['open', 'in_progress'] &&
+            incoming().status in ['open', 'in_progress', 'completed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'status', 'recruitmentMode', 'feeRatePercent',
+              'maxBidHourlyRate', 'paymentMethod', 'mutualAgreementNote',
+              'assignedFreelancerId', 'assignedFreelancerName', 'updatedAt'
+            ])) ||
+          // Action: Owner activates Project Boost atomically consuming 1 boost credit (Pro=1, Scale=3, Unlimited=5)
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            existing().status in ['open', 'in_progress'] &&
+            (!('isBoosted' in existing()) || existing().isBoosted == false) &&
+            incoming().isBoosted == true &&
+            incoming().boostedAt == request.time &&
+            getBoostLimitForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) >= 1 &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.boostCreditsUsed ==
+              (('boostCreditsUsed' in getUserPrivate(request.auth.uid).data) ? getUserPrivate(request.auth.uid).data.boostCreditsUsed + 1 : 1) &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.boostCreditsUsed <=
+              getBoostLimitForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['isBoosted', 'boostedAt', 'updatedAt'])) ||
+          // Action: Owner syncs Team member emails so verified team partners can track project progress
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['teamMemberEmails', 'updatedAt'])) ||
+          // Action: Owner submits cancellation request for admin investigation
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            existing().status in ['open', 'in_progress'] &&
+            (!('cancellationStatus' in existing()) || existing().cancellationStatus in ['none', 'rejected']) &&
+            incoming().cancellationStatus == 'pending_admin_review' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['cancellationStatus', 'updatedAt'])) ||
+          // Action: Owner marks completed project as rated once
+          (existing().ownerId == request.auth.uid &&
+            existing().status == 'completed' &&
+            (!('ratedByOwner' in existing()) || existing().ratedByOwner == false) &&
+            incoming().ratedByOwner == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['ratedByOwner', 'updatedAt'])) ||
+          // Action: Increment bidsCount when a non-blacklisted freelancer submits a bid
+          (existing().status == 'open' &&
+            existing().ownerId != request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().bidsCount == existing().bidsCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['bidsCount', 'updatedAt']))
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        (isAdmin() || (existing().ownerId == request.auth.uid && existing().status != 'blocked_violation' && (!('escrowDepositStatus' in existing()) || existing().escrowDepositStatus != 'deposited')));
+
+      // Project Bids Subcollection (Master Gate checks parent Project & maxBidHourlyRate)
+      match /bids/{bidId} {
+        allow get: if isValidId(projectId) && isValidId(bidId) && isSignedIn() && (
+          isAdmin() ||
+          (resource != null && (existing().bidderId == request.auth.uid || existing().projectOwnerId == request.auth.uid))
+        );
+        allow list: if isSignedIn() && (
+          resource.data.bidderId == request.auth.uid ||
+          resource.data.projectOwnerId == request.auth.uid ||
+          isAdmin()
+        );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(bidId) &&
+          isValidBid(incoming()) &&
+          incoming().projectId == projectId &&
+          incoming().bidderId == request.auth.uid &&
+          incoming().status == 'pending' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isNotBlacklisted(request.auth.uid) &&
+          (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+            !('accountRole' in getUserPrivate(request.auth.uid).data) ||
+            getUserPrivate(request.auth.uid).data.accountRole != 'creator') &&
+          exists(/databases/$(database)/documents/projects/$(projectId)) &&
+          getProject(projectId).data.status == 'open' &&
+          getProject(projectId).data.ownerId == incoming().projectOwnerId &&
+          getProject(projectId).data.ownerId != request.auth.uid &&
+          (!('maxBidHourlyRate' in getProject(projectId).data) || incoming().hourlyRate <= getProject(projectId).data.maxBidHourlyRate);
+
+        allow update: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(bidId) &&
+          isValidBid(incoming()) &&
+          incoming().projectId == existing().projectId &&
+          incoming().projectOwnerId == existing().projectOwnerId &&
+          incoming().bidderId == existing().bidderId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (existing().status == 'pending' &&
+              existing().projectOwnerId == request.auth.uid &&
+              isNotBlacklisted(request.auth.uid) &&
+              incoming().status in ['accepted', 'rejected'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            (existing().status == 'pending' &&
+              existing().bidderId == request.auth.uid &&
+              incoming().status == 'withdrawn' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // Direct Recruitments
+    match /recruitments/{recruitmentId} {
+      allow get: if isValidId(recruitmentId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && (existing().ownerId == request.auth.uid || existing().freelancerId == request.auth.uid))
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(recruitmentId) &&
+        isValidRecruitment(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().freelancerId != request.auth.uid &&
+        incoming().ownerPaymentAgreed == true &&
+        incoming().freelancerPaymentAgreed == false &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        (!('accountRole' in getUserPrivate(request.auth.uid).data) || getUserPrivate(request.auth.uid).data.accountRole != 'freelancer') &&
+        isNotBlacklisted(request.auth.uid) && (
+          (incoming().paymentMethod == 'manual_external' && incoming().feeRatePercent == 0) ||
+          (incoming().paymentMethod == 'auto_escrow' && (
+            (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'starter_199k' && incoming().feeRatePercent == 2.5) ||
+            (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'growth_329k' && incoming().feeRatePercent == 1.5) ||
+            (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'unlimited_649k' && incoming().feeRatePercent == 0.75) ||
+            (getUserPrivate(request.auth.uid).data.subscriptionPlan == 'free' && incoming().feeRatePercent == 3.5)
+          ))
+        ) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        getProject(incoming().projectId).data.ownerId == request.auth.uid &&
+        getProject(incoming().projectId).data.status in ['open', 'in_progress'] &&
+        exists(/databases/$(database)/documents/publicProfiles/$(incoming().freelancerId)) &&
+        getPublicProfile(incoming().freelancerId).data.freelanceEnabled == true &&
+        (!('accountRole' in getPublicProfile(incoming().freelancerId).data) || getPublicProfile(incoming().freelancerId).data.accountRole != 'creator');
+
+      allow update: if isVerifiedUser() &&
+        isValidId(recruitmentId) &&
+        isValidRecruitment(incoming()) &&
+        incoming().projectId == existing().projectId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().freelancerId == existing().freelancerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action: Freelancer accepts or declines pending offer
+          (existing().status == 'pending' &&
+            existing().freelancerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().status in ['accepted', 'declined'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'freelancerPaymentAgreed', 'updatedAt'])) ||
+          // Action: Owner cancels pending offer
+          (existing().status == 'pending' &&
+            existing().ownerId == request.auth.uid &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action: Owner marks accepted recruitment as completed
+          (existing().status == 'accepted' &&
+            existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().status == 'completed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action: Owner marks completed recruitment as rated
+          (existing().status == 'completed' &&
+            existing().ownerId == request.auth.uid &&
+            (!('ratedByOwner' in existing()) || existing().ratedByOwner == false) &&
+            incoming().ratedByOwner == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['ratedByOwner', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // Project Chats (Only between Project Owner and Recruited Freelancer)
+    match /projectChats/{chatId} {
+      allow get: if isValidId(chatId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && (existing().ownerId == request.auth.uid || existing().freelancerId == request.auth.uid))
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(chatId) &&
+        isValidProjectChat(incoming()) &&
+        incoming().id == chatId &&
+        (incoming().ownerId == request.auth.uid || incoming().freelancerId == request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isNotBlacklisted(request.auth.uid) &&
+        existsAfter(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        getAfter(/databases/$(database)/documents/projects/$(incoming().projectId)).data.ownerId == incoming().ownerId && (
+          (incoming().sourceType == 'bid_project' &&
+            'assignedFreelancerId' in getAfter(/databases/$(database)/documents/projects/$(incoming().projectId)).data &&
+            getAfter(/databases/$(database)/documents/projects/$(incoming().projectId)).data.assignedFreelancerId == incoming().freelancerId) ||
+          (incoming().sourceType == 'direct_recruitment' &&
+            'recruitmentId' in incoming() &&
+            isValidId(incoming().recruitmentId) &&
+            existsAfter(/databases/$(database)/documents/recruitments/$(incoming().recruitmentId)) &&
+            getAfter(/databases/$(database)/documents/recruitments/$(incoming().recruitmentId)).data.ownerId == incoming().ownerId &&
+            getAfter(/databases/$(database)/documents/recruitments/$(incoming().recruitmentId)).data.freelancerId == incoming().freelancerId &&
+            getAfter(/databases/$(database)/documents/recruitments/$(incoming().recruitmentId)).data.status in ['accepted', 'completed'])
+        );
+
+      allow update: if isVerifiedUser() &&
+        isValidId(chatId) &&
+        isValidProjectChat(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().projectId == existing().projectId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().freelancerId == existing().freelancerId &&
+        incoming().sourceType == existing().sourceType &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          ((existing().ownerId == request.auth.uid || existing().freelancerId == request.auth.uid) &&
+            isNotBlacklisted(request.auth.uid) &&
+            incoming().lastMessageAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastMessageAt', 'updatedAt']))
+        );
+
+      allow delete: if false;
+
+      // Messages Subcollection (Master Gate fetches parent projectChats/{chatId})
+      match /messages/{messageId} {
+        allow get: if isValidId(chatId) && isValidId(messageId) && isSignedIn() && (
+          isAdmin() ||
+          (resource != null && (existing().ownerId == request.auth.uid || existing().freelancerId == request.auth.uid))
+        );
+        allow list: if isSignedIn() && (
+          resource.data.ownerId == request.auth.uid ||
+          resource.data.freelancerId == request.auth.uid ||
+          isAdmin()
+        );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(chatId) &&
+          isValidId(messageId) &&
+          isValidProjectChatMessage(incoming()) &&
+          incoming().chatId == chatId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          isNotBlacklisted(request.auth.uid) &&
+          exists(/databases/$(database)/documents/projectChats/$(chatId)) &&
+          getProjectChat(chatId).data.projectId == incoming().projectId &&
+          getProjectChat(chatId).data.ownerId == incoming().ownerId &&
+          getProjectChat(chatId).data.freelancerId == incoming().freelancerId && (
+            (request.auth.uid == getProjectChat(chatId).data.ownerId && incoming().senderRole == 'creator') ||
+            (request.auth.uid == getProjectChat(chatId).data.freelancerId && incoming().senderRole == 'freelancer')
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Project Cancellation Requests (Creator submits, Admin investigates & confirms refund)
+    match /cancellationRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        isValidCancellationRequest(incoming()) &&
+        incoming().id == requestId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'pending_admin_review' &&
+        incoming().adminNote == '' &&
+        incoming().reviewedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isNotBlacklisted(request.auth.uid) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        getProject(incoming().projectId).data.ownerId == request.auth.uid &&
+        getProject(incoming().projectId).data.status in ['open', 'in_progress'] &&
+        getProject(incoming().projectId).data.paymentMethod == incoming().paymentMethod && (
+          (incoming().paymentMethod == 'manual_external' &&
+            incoming().cancellationFeePercent == 0 &&
+            incoming().cancellationFeeAmount == 0 &&
+            incoming().refundAmount == 0) ||
+          (incoming().paymentMethod == 'auto_escrow' &&
+            incoming().cancellationFeePercent == 3 &&
+            incoming().refundAmount <= incoming().escrowDepositAmount)
+        );
+
+      allow update: if isAdmin() &&
+        isValidId(requestId) &&
+        isValidCancellationRequest(incoming()) &&
+        existing().status == 'pending_admin_review' &&
+        incoming().id == existing().id &&
+        incoming().projectId == existing().projectId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().status in ['approved_refunded', 'rejected'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'reviewedBy', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Freelancer Reviews (Publicly readable on /profile/:id:slug, immutable once created)
+    match /freelancerReviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.rating >= 1 && resource.data.rating <= 5;
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidFreelancerReview(incoming()) &&
+        incoming().reviewerId == request.auth.uid &&
+        incoming().freelancerId != request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isNotBlacklisted(request.auth.uid) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        getProject(incoming().projectId).data.ownerId == request.auth.uid &&
+        getProject(incoming().projectId).data.status in ['completed', 'in_progress'] &&
+        exists(/databases/$(database)/documents/publicProfiles/$(incoming().freelancerId));
+      allow update, delete: if isAdmin();
+    }
+
+    // Permanently Blacklisted Emails (Owner checks own emailKey, Admin inspects all)
+    match /blacklistedEmails/{emailKey} {
+      allow get: if isValidId(emailKey) && isSignedIn() && (
+        isAdmin() ||
+        resource == null ||
+        existing().userId == request.auth.uid ||
+        existing().email.lower() == request.auth.token.email.lower()
+      );
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(emailKey) &&
+        isValidBlacklistedEmail(incoming()) &&
+        incoming().emailKey == emailKey &&
+        incoming().userId == request.auth.uid &&
+        incoming().email.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().deletionNoticeSentAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // Moderation Logs (Owner reads own logs, Admin reads all)
+    match /moderationLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().userId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidModerationLog(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().userEmail.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // Wallet Transactions
+    match /walletTransactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().userId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(txId) &&
+        isValidWalletTransaction(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          // Admin creating Escrow refund transaction on confirmed cancellation
+          (isAdmin() &&
+            incoming().type == 'escrow_refund' &&
+            incoming().status == 'completed' &&
+            incoming().amount >= 0) ||
+          // Owner creating own deposit, subscription, escrow lock, or withdrawal request
+          (incoming().userId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) && (
+              (incoming().type == 'deposit_auto' && incoming().status == 'completed' && incoming().amount >= 10000) ||
+              (incoming().type == 'escrow_deposit' && incoming().status == 'completed' && incoming().amount >= 10000) ||
+              (incoming().type == 'subscription_payment' && incoming().status == 'completed' && incoming().amount in [79000, 99000, 199000, 299000, 399000, 599000]) ||
+              (incoming().type == 'withdrawal_manual' && incoming().status == 'pending_admin_review' && incoming().amount >= 50000 && incoming().bankName.size() >= 2 && incoming().accountNumber.size() >= 4)
+            ))
+        );
+
+      allow update: if isAdmin() &&
+        isValidId(txId) &&
+        isValidWalletTransaction(incoming()) &&
+        existing().status == 'pending_admin_review' &&
+        incoming().userId == existing().userId &&
+        incoming().type == existing().type &&
+        incoming().amount == existing().amount &&
+        incoming().referenceCode == existing().referenceCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().status in ['completed', 'rejected'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Creator Teams (Pro: max 3 accounts, Scale: max 5 accounts, Unlimited: max 10 accounts)
+    match /teams/{teamId} {
+      allow get: if isValidId(teamId) && isVerifiedUser() && (
+        isAdmin() ||
+        (resource != null && (
+          existing().ownerId == request.auth.uid ||
+          request.auth.token.email.lower() in existing().memberEmails
+        ))
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.token.email.lower() in resource.data.memberEmails ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(teamId) &&
+        isValidProjectTeam(incoming()) &&
+        incoming().id == teamId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().ownerEmail.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isNotBlacklisted(request.auth.uid) &&
+        getTeamMaxAccountsForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) >= 3 &&
+        incoming().maxAccounts == getTeamMaxAccountsForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) &&
+        incoming().members.size() + 1 <= incoming().maxAccounts;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(teamId) &&
+        isValidProjectTeam(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().ownerEmail == existing().ownerEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            getTeamMaxAccountsForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) >= 3 &&
+            incoming().maxAccounts == getTeamMaxAccountsForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) &&
+            incoming().members.size() + 1 <= incoming().maxAccounts &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'maxAccounts', 'members', 'memberEmails', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(teamId) &&
+        (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    // Auto Generate Contracts (Scale: max 1 contract, Unlimited: max 3 contracts)
+    match /projectContracts/{contractId} {
+      allow get: if isValidId(contractId) && isVerifiedUser() && (
+        isAdmin() ||
+        (resource != null && (
+          existing().ownerId == request.auth.uid ||
+          (existing().freelancerId != '' && existing().freelancerId == request.auth.uid)
+        ))
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(contractId) &&
+        isValidProjectContract(incoming()) &&
+        incoming().id == contractId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isNotBlacklisted(request.auth.uid) &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        getProject(incoming().projectId).data.ownerId == request.auth.uid &&
+        getContractLimitForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan) >= 1 &&
+        getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.contractsGeneratedCount ==
+          (('contractsGeneratedCount' in getUserPrivate(request.auth.uid).data) ? getUserPrivate(request.auth.uid).data.contractsGeneratedCount + 1 : 1) &&
+        getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.contractsGeneratedCount <=
+          getContractLimitForPlan(getUserPrivate(request.auth.uid).data.subscriptionPlan);
+
+      allow update: if isVerifiedUser() &&
+        isValidId(contractId) &&
+        isValidProjectContract(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().contractNumber == existing().contractNumber &&
+        incoming().projectId == existing().projectId &&
+        incoming().projectCode == existing().projectCode &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action: Owner updates draft clauses or finalizes contract to issued (terminal lock on issued)
+          (existing().ownerId == request.auth.uid &&
+            isNotBlacklisted(request.auth.uid) &&
+            existing().status == 'draft' &&
+            incoming().status in ['draft', 'issued'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'clientEntityName', 'jurisdictionCity', 'customClauses', 'contractBody', 'status', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isAdmin();
+    }
+  }
+}

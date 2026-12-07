@@ -1,0 +1,756 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account record storing email PII, onboarding role & preferences, separate client & freelancer subscription tiers, wallet balance, and moderation strike / blacklist status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "accountRole": {
+          "type": "string",
+          "enum": ["creator", "freelancer"]
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "monthlyProjectVolume": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "primarySkillCategory": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "specialties": {
+          "type": "array",
+          "description": "Up to 10 selected onboarding skill specialties."
+        },
+        "subscriptionPlan": {
+          "type": "string",
+          "enum": ["free", "starter_199k", "growth_329k", "unlimited_649k"]
+        },
+        "freelancerPlan": {
+          "type": "string",
+          "enum": ["free", "freelancer_79k", "freelancer_199k", "freelancer_399k"]
+        },
+        "walletBalance": {
+          "type": "number",
+          "description": "Current available balance in Indonesian Rupiah."
+        },
+        "moderationStrikes": {
+          "type": "number",
+          "description": "Total prohibited content strikes (gambling / pornography)."
+        },
+        "lastViolationMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^$|^[0-9]{4}-[0-9]{2}$"
+        },
+        "moderationWarning": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "deletionNoticeSentAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scheduledDeletionAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isBlacklisted": {
+          "type": "boolean"
+        },
+        "boostCreditsUsed": {
+          "type": "number",
+          "description": "Number of Project Boost credits consumed (Pro: 1, Scale: 3, Unlimited: 5)."
+        },
+        "contractsGeneratedCount": {
+          "type": "number",
+          "description": "Number of Auto Generate Contracts created (Scale: 1, Unlimited: 3)."
+        },
+        "subscriptionUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "freelancerPlanUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "subscriptionPlan",
+        "walletBalance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly readable freelancer profile for /profile/:id:slug without PII. Tracks mandatory bio/skills, badges (Premium Verified, PRO >100M, VIP >1B), experience, earnings, and rating summary.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "accountRole": {
+          "type": "string",
+          "enum": ["creator", "freelancer"]
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "creatorPlan": {
+          "type": "string",
+          "enum": ["free", "starter_199k", "growth_329k", "unlimited_649k"]
+        },
+        "isProlabTeam": {
+          "type": "boolean",
+          "description": "True exclusively for verified Prolab Team members."
+        },
+        "freelanceEnabled": {
+          "type": "boolean"
+        },
+        "isDirectoryVisible": {
+          "type": "boolean"
+        },
+        "freelanceRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Primary role title (preset or custom)."
+        },
+        "primarySkillCategory": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "customRoleTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate in IDR, minimum 20000."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "skills": {
+          "type": "array",
+          "description": "Up to 10 skill tags."
+        },
+        "experienceYears": {
+          "type": "number"
+        },
+        "freelancerPlan": {
+          "type": "string",
+          "enum": ["free", "freelancer_79k", "freelancer_199k", "freelancer_399k"]
+        },
+        "isVerifiedPremium": {
+          "type": "boolean"
+        },
+        "totalProjectEarnings": {
+          "type": "number",
+          "description": "Cumulative completed project value in IDR (>=100M unlocks PRO, >=1B unlocks VIP)."
+        },
+        "ratingAverage": {
+          "type": "number"
+        },
+        "ratingCount": {
+          "type": "number"
+        },
+        "projectHistory": {
+          "type": "array",
+          "description": "Up to 12 completed project history summaries."
+        },
+        "completedProjects": {
+          "type": "number"
+        },
+        "onTimeRate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "freelanceEnabled",
+        "isDirectoryVisible",
+        "freelanceRole",
+        "customRoleTitle",
+        "hourlyRate",
+        "location",
+        "bio",
+        "skills",
+        "completedProjects",
+        "onTimeRate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectRecord": {
+      "title": "ProjectRecord",
+      "description": "User-created project with hourly roles, max bid hourly rate (>30K to 500K), mandatory 50% Escrow deposit tracking, cancellation status, monthly quota key, and moderation block status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Web Dev", "Mobile Apps", "UI/UX", "Automation/API", "AI Integration"]
+        },
+        "recruitmentMode": {
+          "type": "string",
+          "enum": ["open_bidding", "direct_recruitment"]
+        },
+        "singlePersonOnly": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "description": "1 to 8 recruited role specifications."
+        },
+        "minHourlyRate": {
+          "type": "number"
+        },
+        "maxBidHourlyRate": {
+          "type": "number",
+          "description": "Maximum hourly bid rate set by owner, strictly > 30000 and <= 500000."
+        },
+        "totalEstimatedBudget": {
+          "type": "number"
+        },
+        "feeRatePercent": {
+          "type": "number",
+          "enum": [0, 0.75, 1.5, 2.5, 3.5, 5]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["auto_escrow", "manual_external"]
+        },
+        "escrowDepositPercent": {
+          "type": "number",
+          "description": "0 for manual_external, or 50 to 100 for auto_escrow."
+        },
+        "escrowDepositAmount": {
+          "type": "number",
+          "description": "IDR locked upfront when using Escrow (minimum 50% of totalEstimatedBudget)."
+        },
+        "escrowDepositStatus": {
+          "type": "string",
+          "enum": ["not_applicable", "deposited", "refunded"]
+        },
+        "cancellationStatus": {
+          "type": "string",
+          "enum": ["none", "pending_admin_review", "approved_refunded", "rejected"]
+        },
+        "mutualAgreementNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "monthKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "maxLength": 7
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "completed", "cancelled", "blocked_violation"]
+        },
+        "violationReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "assignedFreelancerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedFreelancerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "ratedByOwner": {
+          "type": "boolean"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "bidsCount": {
+          "type": "number"
+        },
+        "deadlineDays": {
+          "type": "number"
+        },
+        "isBoosted": {
+          "type": "boolean",
+          "description": "When true, pins project at top of freelancer search results (Pro/Scale/Unlimited boost credit)."
+        },
+        "boostedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "teamMemberEmails": {
+          "type": "array",
+          "description": "Up to 9 lowercase partner emails allowed to monitor this project progress."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "ownerId",
+        "ownerName",
+        "title",
+        "description",
+        "category",
+        "recruitmentMode",
+        "singlePersonOnly",
+        "roles",
+        "minHourlyRate",
+        "totalEstimatedBudget",
+        "feeRatePercent",
+        "paymentMethod",
+        "mutualAgreementNote",
+        "monthKey",
+        "status",
+        "visibility",
+        "bidsCount",
+        "deadlineDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectBid": {
+      "title": "ProjectBid",
+      "description": "Bid proposal submitted by a freelancer for a specific role on a project, capped by project maxBidHourlyRate.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bidderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bidderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hourlyRate": { "type": "number" },
+        "estimatedHours": { "type": "number" },
+        "totalBidAmount": { "type": "number" },
+        "feeRatePercent": { "type": "number", "enum": [0, 0.75, 1.5, 2.5, 5] },
+        "paymentMethod": { "type": "string", "enum": ["auto_escrow", "manual_external"] },
+        "mutualAgreementAccepted": { "type": "boolean" },
+        "coverLetter": { "type": "string", "minLength": 15, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "projectId", "projectOwnerId", "bidderId", "bidderName", "roleName",
+        "hourlyRate", "estimatedHours", "totalBidAmount", "feeRatePercent",
+        "paymentMethod", "mutualAgreementAccepted", "coverLetter", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "DirectRecruitment": {
+      "title": "DirectRecruitment",
+      "description": "Direct recruitment offer sent by a project owner to an active freelancer.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "freelancerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "freelancerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hourlyRate": { "type": "number" },
+        "estimatedHours": { "type": "number" },
+        "totalOfferAmount": { "type": "number" },
+        "feeRatePercent": { "type": "number", "enum": [0, 0.75, 1.5, 2.5, 3.5] },
+        "paymentMethod": { "type": "string", "enum": ["auto_escrow", "manual_external"] },
+        "ownerPaymentAgreed": { "type": "boolean" },
+        "freelancerPaymentAgreed": { "type": "boolean" },
+        "message": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "cancelled", "completed"] },
+        "ratedByOwner": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "projectId", "projectTitle", "ownerId", "ownerName", "freelancerId",
+        "freelancerName", "roleName", "hourlyRate", "estimatedHours",
+        "totalOfferAmount", "feeRatePercent", "paymentMethod",
+        "ownerPaymentAgreed", "freelancerPaymentAgreed", "message", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ProjectChat": {
+      "title": "ProjectChat",
+      "description": "Direct project chat thread unlocked exclusively after a freelancer is recruited (accepted bid or accepted direct recruitment).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "freelancerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "freelancerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sourceType": { "type": "string", "enum": ["bid_project", "direct_recruitment"] },
+        "recruitmentId": { "type": "string", "maxLength": 128 },
+        "lastMessageText": { "type": "string", "maxLength": 240 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "projectId", "projectTitle", "ownerId", "ownerName",
+        "freelancerId", "freelancerName", "sourceType", "lastMessageText",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ProjectChatMessage": {
+      "title": "ProjectChatMessage",
+      "description": "Single chat message inside a recruited project thread.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "freelancerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["creator", "freelancer"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId", "projectId", "ownerId", "freelancerId", "senderId",
+        "senderName", "senderRole", "text", "createdAt"
+      ]
+    },
+    "CancellationRequest": {
+      "title": "CancellationRequest",
+      "description": "Project cancellation request submitted by creator for admin investigation. Fee is 3% of total budget for Escrow, free (0%) for manual payment. Admin confirmation refunds locked funds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectCode": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "projectTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "paymentMethod": { "type": "string", "enum": ["auto_escrow", "manual_external"] },
+        "totalProjectBudget": { "type": "number" },
+        "escrowDepositAmount": { "type": "number" },
+        "cancellationFeePercent": { "type": "number", "enum": [0, 3] },
+        "cancellationFeeAmount": { "type": "number" },
+        "refundAmount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending_admin_review", "approved_refunded", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "projectId", "projectCode", "projectTitle", "ownerId", "ownerName",
+        "paymentMethod", "totalProjectBudget", "escrowDepositAmount",
+        "cancellationFeePercent", "cancellationFeeAmount", "refundAmount",
+        "reason", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "FreelancerReview": {
+      "title": "FreelancerReview",
+      "description": "Verified rating and review submitted by a project owner for a freelancer after completing a project or recruitment.",
+      "type": "object",
+      "properties": {
+        "freelancerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "projectValue": { "type": "number" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "sourceType": { "type": "string", "enum": ["bid_project", "direct_recruitment"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "freelancerId", "reviewerId", "reviewerName", "projectId",
+        "projectTitle", "projectValue", "rating", "comment", "sourceType", "createdAt"
+      ]
+    },
+    "BlacklistedEmail": {
+      "title": "BlacklistedEmail",
+      "description": "Permanently blacklisted email record created after repeat prohibited content offense in a subsequent month. Blocks access to all roles.",
+      "type": "object",
+      "properties": {
+        "emailKey": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "firstViolationMonth": { "type": "string", "maxLength": 7 },
+        "secondViolationMonth": { "type": "string", "maxLength": 7 },
+        "deletionNoticeSentAt": { "type": "string", "format": "date-time" },
+        "scheduledDeletionAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "emailKey", "userId", "email", "reason", "firstViolationMonth",
+        "secondViolationMonth", "deletionNoticeSentAt", "scheduledDeletionAt", "createdAt"
+      ]
+    },
+    "ModerationLog": {
+      "title": "ModerationLog",
+      "description": "Audit log of blocked prohibited projects (gambling / pornography) and 3-day deletion email notices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "projectTitle": { "type": "string", "maxLength": 140 },
+        "detectedCategory": { "type": "string", "enum": ["gambling", "pornography", "both"] },
+        "matchedTerms": { "type": "array" },
+        "strikeNumber": { "type": "number" },
+        "actionTaken": { "type": "string", "enum": ["blocked_and_quota_deducted", "deletion_notice_and_blacklisted"] },
+        "emailNoticeSubject": { "type": "string", "maxLength": 200 },
+        "emailNoticeBody": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userEmail", "monthKey", "projectTitle", "detectedCategory",
+        "matchedTerms", "strikeNumber", "actionTaken", "emailNoticeSubject", "emailNoticeBody", "createdAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Automatic deposit, Escrow 50% lock, Escrow refund upon admin cancellation confirmation, subscription payment, or manual admin withdrawal (processed daily 06:00 to 23:00).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "referenceCode": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "type": { "type": "string", "enum": ["deposit_auto", "withdrawal_manual", "subscription_payment", "escrow_deposit", "escrow_refund"] },
+        "amount": { "type": "number" },
+        "bankName": { "type": "string", "maxLength": 60 },
+        "accountNumber": { "type": "string", "maxLength": 40 },
+        "accountHolder": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["completed", "pending_admin_review", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userName", "referenceCode", "type", "amount",
+        "bankName", "accountNumber", "accountHolder", "note", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ProjectTeam": {
+      "title": "ProjectTeam",
+      "description": "Creator team allowing partners to monitor project progress by freelancers (Pro: max 3 accounts, Scale: max 5 accounts, Unlimited: max 10 accounts).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "maxAccounts": { "type": "number", "enum": [3, 5, 10] },
+        "members": { "type": "array", "description": "Up to 9 invited partner accounts (owner + members <= maxAccounts)." },
+        "memberEmails": { "type": "array", "description": "Up to 9 lowercase partner emails for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "ownerName", "ownerEmail", "name",
+        "maxAccounts", "members", "memberEmails", "createdAt", "updatedAt"
+      ]
+    },
+    "ProjectContract": {
+      "title": "ProjectContract",
+      "description": "Auto-generated formal project agreement contract (Scale: max 1 contract, Unlimited: max 3 contracts).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractNumber": { "type": "string", "minLength": 5, "maxLength": 36, "pattern": "^[A-Z0-9\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectCode": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "projectTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "clientEntityName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "freelancerId": { "type": "string", "maxLength": 128 },
+        "freelancerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "jurisdictionCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "paymentMethod": { "type": "string", "enum": ["auto_escrow", "manual_external"] },
+        "totalValue": { "type": "number" },
+        "deadlineDays": { "type": "number" },
+        "customClauses": { "type": "string", "maxLength": 1000 },
+        "contractBody": { "type": "string", "minLength": 50, "maxLength": 12000 },
+        "status": { "type": "string", "enum": ["draft", "issued"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "contractNumber", "projectId", "projectCode", "projectTitle",
+        "ownerId", "ownerName", "clientEntityName", "freelancerId", "freelancerName",
+        "jurisdictionCity", "paymentMethod", "totalValue", "deadlineDays",
+        "customClauses", "contractBody", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user account data including onboarding role, specialties, monthly project volume, subscription tiers, wallet balance, and moderation strike / blacklist status."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public freelancer profiles for /profile/:id:slug with mandatory bio/skills, badges (Verified Premium, PRO >100M, VIP >1B) and experience."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectRecord" },
+      "description": "Projects posted by creators with hourly roles, maxBidHourlyRate (>30K to 500K), mandatory 50% Escrow deposit, cancellation tracking, and blocked_violation tracking."
+    },
+    "/projects/{projectId}/bids/{bidId}": {
+      "schema": { "$ref": "#/entities/ProjectBid" },
+      "description": "Bids submitted by freelancers capped by project maxBidHourlyRate."
+    },
+    "/recruitments/{recruitmentId}": {
+      "schema": { "$ref": "#/entities/DirectRecruitment" },
+      "description": "Direct recruitment invitations sent only to active freelancers."
+    },
+    "/projectChats/{chatId}": {
+      "schema": { "$ref": "#/entities/ProjectChat" },
+      "description": "Project chat rooms between creator and recruited freelancer."
+    },
+    "/projectChats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ProjectChatMessage" },
+      "description": "Messages exchanged inside a recruited project chat room."
+    },
+    "/cancellationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CancellationRequest" },
+      "description": "Creator cancellation requests routed to admin dashboard for investigation and Escrow refund confirmation."
+    },
+    "/freelancerReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/FreelancerReview" },
+      "description": "Publicly readable client reviews and ratings submitted after project completion."
+    },
+    "/blacklistedEmails/{emailKey}": {
+      "schema": { "$ref": "#/entities/BlacklistedEmail" },
+      "description": "Permanently blacklisted emails blocked from all Prolab roles after repeat gambling/pornography offense."
+    },
+    "/moderationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ModerationLog" },
+      "description": "User-scoped and admin-auditable log of blocked projects and 3-day deletion email notices."
+    },
+    "/walletTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Automatic deposits, Escrow 50% locks, Escrow refunds, subscription payments, and manual admin withdrawals."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/ProjectTeam" },
+      "description": "Creator teams allowing partner accounts to monitor freelancer project progress (Pro: 3, Scale: 5, Unlimited: 10 accounts)."
+    },
+    "/projectContracts/{contractId}": {
+      "schema": { "$ref": "#/entities/ProjectContract" },
+      "description": "Auto-generated legal project agreement contracts (Scale: 1, Unlimited: 3 contracts)."
+    }
+  }
+}

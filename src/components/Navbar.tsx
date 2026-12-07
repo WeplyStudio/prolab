@@ -5,16 +5,25 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { formatCompactRupiah } from '../utils/marketplaceLogic';
 
 export type ActiveSectionId =
-  | 'projects'
-  | 'products'
-  | 'talents'
+  | 'features'
+  | 'workflow'
   | 'escrow'
+  | 'security'
   | 'pricing'
   | 'faq';
 
 interface NavbarProps {
   activeSection: ActiveSectionId;
+  isDashboardActive?: boolean;
+  isProJobActive?: boolean;
+  isSubRouteActive?: boolean;
   onNavigate: (section: ActiveSectionId) => void;
+  onGoHome?: () => void;
+  onOpenProJob: () => void;
+  onOpenDashboard: () => void;
+  onGoogleLogin?: () => void;
+  authUserName?: string | null;
+  authLoading?: boolean;
   onOpenSearch?: () => void;
   onOpenPostProject: () => void;
   onOpenEscrowWallet?: () => void;
@@ -28,7 +37,16 @@ const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
+  isDashboardActive = false,
+  isProJobActive = false,
+  isSubRouteActive = false,
   onNavigate,
+  onGoHome,
+  onOpenProJob,
+  onOpenDashboard,
+  onGoogleLogin,
+  authUserName,
+  authLoading = false,
   onOpenPostProject,
   onOpenEscrowWallet,
   escrowBalance = 32_700_000,
@@ -37,7 +55,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Scroll-linked architectural progress hairline along the bottom of the navbar
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 140,
@@ -49,54 +66,16 @@ export const Navbar: React.FC<NavbarProps> = ({
     id: ActiveSectionId;
     code: string;
     label: string;
-    sublabel: string;
     href: string;
   }[] = [
-    {
-      id: 'projects',
-      code: '01',
-      label: 'Projects',
-      sublabel: 'Open Engineering Tenders',
-      href: '#explore-projects',
-    },
-    {
-      id: 'escrow',
-      code: '02',
-      label: 'Escrow',
-      sublabel: 'Safety & Milestone System',
-      href: '#how-it-works',
-    },
-    {
-      id: 'products',
-      code: '03',
-      label: 'Products',
-      sublabel: 'Ready-Made Source Code',
-      href: '#ready-made-products',
-    },
-    {
-      id: 'talents',
-      code: '04',
-      label: 'Talents',
-      sublabel: 'Verified Engineers & Designers',
-      href: '#top-talents',
-    },
-    {
-      id: 'pricing',
-      code: '05',
-      label: 'Pricing',
-      sublabel: 'Zero Posting Fee · 5% Escrow',
-      href: '#pricing',
-    },
-    {
-      id: 'faq',
-      code: '06',
-      label: 'FAQ',
-      sublabel: 'Panduan & Arbitrase Teknis',
-      href: '#faq',
-    },
+    { id: 'features', code: '01', label: 'Features', href: '#features' },
+    { id: 'workflow', code: '02', label: 'Workflow', href: '#workflow' },
+    { id: 'escrow', code: '03', label: 'Escrow', href: '#how-it-works' },
+    { id: 'security', code: '04', label: 'Security', href: '#security' },
+    { id: 'pricing', code: '05', label: 'Pricing', href: '#pricing' },
+    { id: 'faq', code: '06', label: 'FAQ', href: '#faq' },
   ];
 
-  // Close mobile drawer on Escape key or when resizing to desktop
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isMobileMenuOpen) {
@@ -104,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       }
     };
     const handleResize = () => {
-      if (window.innerWidth >= 768 && isMobileMenuOpen) {
+      if (window.innerWidth >= 1024 && isMobileMenuOpen) {
         setIsMobileMenuOpen(false);
       }
     };
@@ -116,7 +95,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [isMobileMenuOpen]);
 
-  // Lock body scroll when mobile side menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -135,27 +113,32 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-[#0A0A0A]/90 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14 relative">
-        <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] px-6 sm:px-10 h-16 flex items-center justify-between gap-6">
-          {/* Left: Minimalist Monochrome Brand Wordmark */}
+      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-[#0A0A0A]/90 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14">
+        <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+          {/* Left: Clean Monochrome Brand Wordmark */}
           <a
-            href="#top"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('projects');
+              if (onGoHome) {
+                onGoHome();
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
             }}
             className="min-h-[44px] flex items-center text-[#0A0A0A] dark:text-white font-semibold text-base tracking-[-0.04em] whitespace-nowrap shrink-0"
           >
-            <span>Prolab</span>
+            <span>{isProJobActive ? 'ProJob' : 'Prolab'}</span>
           </a>
 
-          {/* Center: Clean Editorial Navigation Links (Desktop) */}
+          {/* Center: Editorial Navigation Links (Desktop) */}
           <nav
             aria-label="Menu Utama"
-            className="hidden md:flex items-center gap-8 text-[13px] font-medium"
+            className="hidden lg:flex items-center gap-6 text-[13px] font-medium"
           >
             {navItems.map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive =
+                !isSubRouteActive && !isDashboardActive && !isProJobActive && activeSection === item.id;
               return (
                 <a
                   key={item.id}
@@ -181,19 +164,43 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               );
             })}
+
+            <a
+              href="/freelancer"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenProJob();
+              }}
+              className={`relative min-h-[44px] inline-flex items-center px-0.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
+                isProJobActive
+                  ? 'text-[#0A0A0A] dark:text-white font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white'
+              }`}
+            >
+              <span>ProJob</span>
+              {isProJobActive && (
+                <motion.span
+                  layoutId="prolab-nav-indicator"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#0A0A0A] dark:bg-white"
+                />
+              )}
+            </a>
           </nav>
 
           {/* Right: Desktop Actions + Mobile Side Menu Trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            {onOpenEscrowWallet && (
-              <button
-                type="button"
-                onClick={onOpenEscrowWallet}
-                className="hidden md:inline-flex items-center min-h-[40px] px-3 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-[#0A0A0A] dark:hover:text-white transition-colors whitespace-nowrap"
-              >
-                Dompet Escrow
-              </button>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className={`hidden md:inline-flex items-center min-h-[38px] px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap border ${
+                isDashboardActive
+                  ? 'border-[#0A0A0A] dark:border-white bg-[#F7F7F5] dark:bg-[#161616] text-[#0A0A0A] dark:text-white font-semibold'
+                  : 'border-[#E5E5E3] dark:border-white/[0.16] text-neutral-600 dark:text-neutral-300 hover:border-[#0A0A0A] dark:hover:border-white hover:text-[#0A0A0A] dark:hover:text-white'
+              }`}
+            >
+              Dashboard
+            </button>
 
             <button
               type="button"
@@ -210,22 +217,33 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenPostProject}
-              className="hidden md:inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-none bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors whitespace-nowrap shrink-0"
-            >
-              Post a Project
-            </button>
+            {authUserName ? (
+              <button
+                type="button"
+                onClick={onOpenPostProject}
+                className="hidden md:inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-none bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors whitespace-nowrap shrink-0"
+              >
+                Buat Proyek
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={authLoading}
+                onClick={() => (onGoogleLogin ? onGoogleLogin() : onOpenDashboard())}
+                className="hidden md:inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-none bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors whitespace-nowrap shrink-0"
+              >
+                {authLoading ? 'Masuk...' : 'Masuk Google'}
+              </button>
+            )}
 
-            {/* Mobile Geometric Side-Menu Trigger Button */}
+            {/* Mobile & Tablet Geometric Side-Menu Trigger */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-expanded={isMobileMenuOpen}
               aria-controls="prolab-mobile-sidemenu"
               aria-label="Buka menu navigasi samping"
-              className="md:hidden inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-[#F7F7F5]/70 dark:bg-[#141414] text-[#0A0A0A] dark:text-white font-mono text-xs font-medium"
+              className="lg:hidden inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-[#F7F7F5]/70 dark:bg-[#141414] text-[#0A0A0A] dark:text-white font-mono text-xs font-medium"
             >
               <span aria-hidden="true" className="flex flex-col gap-[4px] w-3.5">
                 <span className="w-full h-[1.5px] bg-[#0A0A0A] dark:bg-white block" />
@@ -244,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         />
       </header>
 
-      {/* Architectural Geometric Mobile Side Menu (Rendered via Portal to cover full viewport) */}
+      {/* Minimalist Architectural Mobile Side Menu */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -254,157 +272,176 @@ export const Navbar: React.FC<NavbarProps> = ({
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu Navigasi Prolab"
-                className="fixed inset-0 z-50 md:hidden flex justify-end"
+                className="fixed inset-0 z-50 lg:hidden flex justify-end"
               >
-                {/* Backdrop */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25, ease: EASE_OUT }}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="fixed inset-0 bg-black/45 dark:bg-black/75 backdrop-blur-xs"
+                  className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-xs"
                 />
 
-                {/* Slide-Over Geometric Grid Panel */}
                 <motion.aside
                   initial={{ x: '100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '100%' }}
-                  transition={{ duration: 0.34, ease: EASE_OUT }}
-                  className="relative z-10 w-full max-w-[340px] h-dvh bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white border-l border-[#E5E5E3] dark:border-white/[0.14] flex flex-col justify-between overflow-y-auto"
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  className="relative z-10 w-[84vw] max-w-[310px] h-dvh bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white border-l border-[#E5E5E3] dark:border-white/[0.14] flex flex-col overflow-hidden"
                 >
-                  <div>
-                    {/* 1. Side Menu Top Header Bar */}
-                    <div className="h-16 px-6 border-b border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-between">
-                      <div className="flex items-center gap-2 font-semibold text-sm tracking-[-0.035em]">
-                        <span>Prolab</span>
-                        <span className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
-                          / NAVIGATION
+                  {/* Pinned Drawer Header */}
+                  <div className="shrink-0 h-16 px-6 border-b border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-between">
+                    <span className="font-semibold text-base tracking-[-0.04em] text-[#0A0A0A] dark:text-white">
+                      {isProJobActive ? 'ProJob' : 'Prolab'}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      aria-label="Tutup menu navigasi samping"
+                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center border border-[#E5E5E3] dark:border-white/[0.16] text-neutral-600 dark:text-neutral-300 hover:border-[#0A0A0A] dark:hover:border-white hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
+                    >
+                      <X aria-hidden="true" className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Scrollable Minimalist Single-Line Navigation */}
+                  <nav
+                    aria-label="Menu Samping Mobile"
+                    className="flex-1 overflow-y-auto overscroll-contain divide-y divide-[#E5E5E3] dark:divide-white/[0.12]"
+                  >
+                    {navItems.map((item, idx) => {
+                      const isActive =
+                        !isSubRouteActive && !isDashboardActive && !isProJobActive && activeSection === item.id;
+                      return (
+                        <motion.a
+                          key={item.id}
+                          href={item.href}
+                          initial={{ opacity: 0, x: 12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.24,
+                            delay: 0.03 * idx,
+                            ease: EASE_OUT,
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleMobileNavClick(item.id);
+                          }}
+                          className={`min-h-[52px] px-6 py-3.5 flex items-center justify-between gap-4 transition-colors group ${
+                            isActive
+                              ? 'bg-[#F7F7F5] dark:bg-[#141414] text-[#0A0A0A] dark:text-white font-semibold'
+                              : 'text-neutral-600 dark:text-neutral-300 hover:bg-[#F7F7F5]/60 dark:hover:bg-white/[0.03] hover:text-[#0A0A0A] dark:hover:text-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-4">
+                            <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums w-5">
+                              {item.code}
+                            </span>
+                            <span className="text-[15px] tracking-[-0.02em]">
+                              {item.label}
+                            </span>
+                          </div>
+
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                              isActive
+                                ? 'text-[#0A0A0A] dark:text-white'
+                                : 'text-neutral-300 dark:text-neutral-600 group-hover:text-[#0A0A0A] dark:group-hover:text-white'
+                            }`}
+                          />
+                        </motion.a>
+                      );
+                    })}
+
+                    <motion.a
+                      href="/freelancer"
+                      initial={{ opacity: 0, x: 12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.24,
+                        delay: 0.03 * navItems.length,
+                        ease: EASE_OUT,
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsMobileMenuOpen(false);
+                        onOpenProJob();
+                      }}
+                      className={`min-h-[52px] px-6 py-3.5 flex items-center justify-between gap-4 border-b border-[#E5E5E3] dark:border-white/[0.12] transition-colors group ${
+                        isProJobActive
+                          ? 'bg-[#F7F7F5] dark:bg-[#141414] text-[#0A0A0A] dark:text-white font-semibold'
+                          : 'text-neutral-600 dark:text-neutral-300 hover:bg-[#F7F7F5]/60 dark:hover:bg-white/[0.03] hover:text-[#0A0A0A] dark:hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums w-5">
+                          07
+                        </span>
+                        <span className="text-[15px] tracking-[-0.02em]">
+                          ProJob
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        aria-label="Tutup menu navigasi samping"
-                        className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center border border-[#E5E5E3] dark:border-white/[0.14] text-neutral-600 dark:text-neutral-300 hover:text-[#0A0A0A] dark:hover:text-white"
-                      >
-                        <X aria-hidden="true" className="w-4 h-4" />
-                      </button>
-                    </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          isProJobActive
+                            ? 'text-[#0A0A0A] dark:text-white'
+                            : 'text-neutral-300 dark:text-neutral-600 group-hover:text-[#0A0A0A] dark:group-hover:text-white'
+                        }`}
+                      />
+                    </motion.a>
+                  </nav>
 
-                    {/* 2. Numbered Architectural Grid Navigation List */}
-                    <nav
-                      aria-label="Menu Samping Mobile"
-                      className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12] border-b border-[#E5E5E3] dark:border-white/[0.12]"
-                    >
-                      {navItems.map((item, idx) => {
-                        const isActive = activeSection === item.id;
-                        return (
-                          <motion.a
-                            key={item.id}
-                            href={item.href}
-                            initial={{ opacity: 0, x: 14 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              duration: 0.28,
-                              delay: 0.04 * idx,
-                              ease: EASE_OUT,
-                            }}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleMobileNavClick(item.id);
-                            }}
-                            className={`px-6 py-4 flex items-center justify-between gap-4 transition-colors group ${
-                              isActive
-                                ? 'bg-[#F7F7F5] dark:bg-[#141414]'
-                                : 'hover:bg-[#F7F7F5]/60 dark:hover:bg-white/[0.02]'
-                            }`}
-                          >
-                            <div className="flex items-baseline gap-4">
-                              <span className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                                {item.code}
-                              </span>
-                              <div>
-                                <div className="text-lg font-medium tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
-                                  {item.label}
-                                </div>
-                                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
-                                  {item.sublabel}
-                                </div>
-                              </div>
-                            </div>
-
-                            <ArrowUpRight
-                              aria-hidden="true"
-                              className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                                isActive
-                                  ? 'text-[#0A0A0A] dark:text-white'
-                                  : 'text-neutral-400 dark:text-neutral-500'
-                              }`}
-                            />
-                          </motion.a>
-                        );
-                      })}
-                    </nav>
-                  </div>
-
-                  {/* 3. Bottom Geometric Utility & Action Cells */}
-                  <div>
-                    {/* 2-Column Utility Sub-Grid */}
-                    <div className="grid grid-cols-2 divide-x divide-[#E5E5E3] dark:divide-white/[0.12] border-t border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/60 dark:bg-[#111111]/60">
+                  {/* Pinned Minimalist Footer Actions */}
+                  <div className="shrink-0 border-t border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/40 dark:bg-[#111111]/60">
+                    {authUserName && (
                       <button
                         type="button"
                         onClick={() => {
                           setIsMobileMenuOpen(false);
                           if (onOpenEscrowWallet) onOpenEscrowWallet();
                         }}
-                        className="p-5 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#161616] transition-colors"
+                        className="w-full min-h-[44px] px-6 py-2.5 border-b border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-between text-xs font-mono hover:bg-[#F7F7F5] dark:hover:bg-[#161616] transition-colors"
                       >
-                        <div className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500 mb-1">
-                          Dompet Escrow
-                        </div>
-                        <div className="font-mono text-sm font-semibold text-[#0A0A0A] dark:text-white tabular-nums">
+                        <span className="text-neutral-500 dark:text-neutral-400 truncate max-w-[140px]">
+                          {authUserName}
+                        </span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-white tabular-nums">
                           {formatCompactRupiah(escrowBalance)}
-                        </div>
+                        </span>
                       </button>
+                    )}
 
+                    <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-2.5">
                       <button
                         type="button"
-                        onClick={onToggleTheme}
-                        className="p-5 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#161616] transition-colors"
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          if (!authUserName && onGoogleLogin) {
+                            onGoogleLogin();
+                          } else {
+                            onOpenDashboard();
+                          }
+                        }}
+                        className="min-h-[46px] w-full px-5 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium transition-colors flex items-center justify-between"
                       >
-                        <div className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500 mb-1">
-                          Appearance
-                        </div>
-                        <div className="font-mono text-sm font-semibold text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5">
-                          {theme === 'dark' ? (
-                            <>
-                              <Sun aria-hidden="true" className="w-3.5 h-3.5" />
-                              <span>Light</span>
-                            </>
-                          ) : (
-                            <>
-                              <Moon aria-hidden="true" className="w-3.5 h-3.5" />
-                              <span>Dark</span>
-                            </>
-                          )}
-                        </div>
+                        <span>{authUserName ? 'Dashboard' : 'Masuk Google'}</span>
+                        <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
                       </button>
-                    </div>
 
-                    {/* Primary CTA Cell */}
-                    <div className="p-6">
                       <button
                         type="button"
                         onClick={() => {
                           setIsMobileMenuOpen(false);
                           onOpenPostProject();
                         }}
-                        className="min-h-[48px] w-full px-5 py-3 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium transition-colors flex items-center justify-between"
+                        className="min-h-[44px] w-full px-5 py-2.5 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A] font-mono text-xs font-medium transition-colors flex items-center justify-between"
                       >
-                        <span>Post a Project</span>
+                        <span>Buat Proyek</span>
                         <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
                       </button>
                     </div>

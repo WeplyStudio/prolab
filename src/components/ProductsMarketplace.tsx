@@ -33,7 +33,7 @@ export const ProductsMarketplace: React.FC<ProductsMarketplaceProps> = ({
     <section
       id="ready-made-products"
       aria-labelledby="products-heading"
-      className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
     >
       <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
         {/* Geometric Crosshair Intersection Markers */}

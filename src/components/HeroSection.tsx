@@ -13,7 +13,8 @@ interface HeroSectionProps {
   totalProjectsCount: number;
   totalEscrowProtected: number;
   talentsCount: number;
-  onOpenPostProject: () => void;
+  onOpenProlabMake: () => void;
+  onOpenFreelanceMode: () => void;
   onJumpToExplorer: () => void;
 }
 
@@ -37,7 +38,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   totalProjectsCount,
   totalEscrowProtected,
   talentsCount,
-  onOpenPostProject,
+  onOpenProlabMake,
+  onOpenFreelanceMode,
   onJumpToExplorer,
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -46,9 +48,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     offset: ['start start', 'end start'],
   });
 
-  // Subtle architectural scroll parallax between left editorial block and right 2x2 grid
-  const leftColumnY = useTransform(scrollYProgress, [0, 1], [0, -18]);
-  const rightGridY = useTransform(scrollYProgress, [0, 1], [0, 22]);
+  const leftColumnY = useTransform(scrollYProgress, [0, 1], [0, -10]);
+  const rightGridY = useTransform(scrollYProgress, [0, 1], [0, 0]);
 
   return (
     <section
@@ -70,32 +71,54 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           +
         </span>
 
-        {/* Main 2-Column Side-by-Side Geometric Grid Split with Generous Breathing Room */}
+        {/* Main 2-Column Side-by-Side Geometric Grid Split (Freelancer-First) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Column (Span 7): Spacious Editorial Headline & Search */}
+          {/* Left Column (Span 7): Freelancer Editorial Headline & Tender Search */}
           <motion.div
             style={{ y: leftColumnY }}
             initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: false, amount: 0.25 }}
             transition={{ duration: 0.6, ease: EASE_OUT }}
-            className="lg:col-span-7 p-8 sm:p-12 lg:p-16 flex flex-col justify-between gap-12 border-b lg:border-b-0 lg:border-r border-[#E5E5E3] dark:border-white/[0.12]"
+            className="lg:col-span-7 p-6 sm:p-12 lg:p-16 flex flex-col justify-between gap-10 sm:gap-12 border-b lg:border-b-0 lg:border-r border-[#E5E5E3] dark:border-white/[0.12]"
           >
             <div>
+              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
+                PROJOB · FREELANCER HUB
+              </div>
               <h1
                 style={{ textWrap: 'balance' }}
-                className="text-4xl sm:text-5xl lg:text-[54px] font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white leading-[1.06] mb-6"
+                className="text-3xl sm:text-5xl lg:text-[54px] font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white leading-[1.06] mb-5 sm:mb-6"
               >
-                Build Faster. Hire Smarter. Ship Projects on Prolab.
+                Win Better Projects. Build Your PRO &amp; VIP Track Record.
               </h1>
 
               <p className="text-sm sm:text-base text-neutral-500 dark:text-neutral-400 leading-[1.65] max-w-lg">
-                Marketplace proyek teknologi dan produk digital dengan proteksi{' '}
+                Bid proyek teknologi &amp; desain hingga{' '}
                 <strong className="font-medium text-[#0A0A0A] dark:text-white">
-                  Rekening Bersama (Escrow)
+                  Rp 500K / jam
                 </strong>{' '}
-                otomatis di setiap tahapan milestone.
+                dengan proteksi Escrow dan reputasi PRO &amp; VIP.
               </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onOpenFreelanceMode}
+                  className="min-h-[42px] px-5 py-2 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>Mode Freelance</span>
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenProlabMake}
+                  className="min-h-[42px] px-5 py-2 border border-[#E5E5E3] dark:border-white/[0.18] hover:border-[#0A0A0A] dark:hover:border-white text-[#0A0A0A] dark:text-white font-mono text-xs transition-colors inline-flex items-center gap-2"
+                >
+                  <span>Prolab</span>
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* Clean, Spacious Search & Category Strip */}
@@ -104,7 +127,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 htmlFor="hero-project-search"
                 className="block font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mb-2.5"
               >
-                Cari Proyek atau Tech Stack
+                Cari Proyek
               </label>
 
               <div className="flex flex-col sm:flex-row items-stretch border border-[#E5E5E3] dark:border-white/[0.18] focus-within:border-[#0A0A0A] dark:focus-within:border-white bg-white dark:bg-[#0A0A0A] transition-colors">
@@ -169,7 +192,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </motion.div>
 
-          {/* Right Column (Span 5): Airy 2x2 Geometric Grid Beside Hero with Staggered Scroll Choreography */}
+          {/* Right Column (Span 5): Airy 2x2 Geometric Grid Beside Hero */}
           <motion.div
             style={{ y: rightGridY }}
             className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2"
@@ -186,14 +209,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 Active Tenders
               </span>
               <div className="text-5xl font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white tabular-nums my-6">
-                0{totalProjectsCount}
+                {String(totalProjectsCount).padStart(2, '0')}
               </div>
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {activeProjectsCount} terbuka saat ini
+                {activeProjectsCount} terbuka
               </span>
             </motion.div>
 
-            {/* Cell 2 (Top-Right): Verified Talents */}
+            {/* Cell 2 (Top-Right): Freelancer Boost Rate */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -202,13 +225,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="p-8 sm:p-10 flex flex-col justify-between border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/50 dark:bg-[#111111]/50"
             >
               <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                Verified Talents
+                Peluang Menang
               </span>
               <div className="text-5xl font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white tabular-nums my-6">
-                0{talentsCount}
+                50%
               </div>
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Engineer &amp; Desainer
+                Dengan paket Verified
               </span>
             </motion.div>
 
@@ -227,7 +250,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {formatCompactRupiah(totalEscrowProtected)}
               </div>
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                3 Tahap Milestone
+                {talentsCount} talenta aktif
               </span>
             </motion.div>
 
@@ -240,15 +263,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="p-8 sm:p-10 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] flex flex-col justify-between gap-6"
             >
               <div className="text-lg sm:text-xl font-medium tracking-[-0.025em] leading-snug">
-                Quit chasing invoices. Start shipping.
+                Buat proyek &amp; rekrut tim.
               </div>
 
               <button
                 type="button"
-                onClick={onOpenPostProject}
+                onClick={onOpenProlabMake}
                 className="min-h-[44px] w-full pt-4 border-t border-white/20 dark:border-black/15 flex items-center justify-between font-mono text-xs font-medium hover:opacity-80 transition-opacity"
               >
-                <span>Post a Project</span>
+                <span>Prolab</span>
                 <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
               </button>
             </motion.div>
