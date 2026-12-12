@@ -136,39 +136,39 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
     <div className="space-y-8">
       {/* Creator Team Management */}
       {isCreator && (
-        <div className="border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]">
-          <div className="p-6 sm:p-8 border-b border-[#E5E5E3] dark:border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
+          <div className="p-6 sm:p-8 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="font-mono text-[11px] text-neutral-400 mb-1">
-                FITUR TEAM · MONITORING PROGRES PROYEK
+              <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)] mb-1">
+                Fitur Team · Monitoring Progres Proyek
               </div>
-              <h2 className="text-xl font-medium tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
+              <h2 className="text-xl font-normal tracking-[-0.025em] text-[var(--ink)]">
                 Kelola Tim Kolaborasi ({capacity.usedAccounts}/{capacity.maxAccounts} Akun)
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+              <p className="text-xs sm:text-sm text-[var(--mute)] mt-1">
                 Tambahkan email Google partner atau manajer proyek agar dapat memantau progres pengerjaan freelancer secara real-time.
               </p>
             </div>
-            <div className="font-mono text-xs px-3.5 py-2 border border-[#E5E5E3] dark:border-white/[0.16] bg-[#F7F7F5] dark:bg-[#111111] shrink-0">
-              Paket {planSpec.name}: <strong className="text-[#0A0A0A] dark:text-white">{planSpec.teamLabel}</strong>
+            <div className="text-xs px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--mute)] shrink-0">
+              Paket {planSpec.name}: <strong className="text-[var(--ink)] font-medium">{planSpec.teamLabel}</strong>
             </div>
           </div>
 
           {!capacity.eligible ? (
-            <div className="p-6 sm:p-8 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="p-6 sm:p-8 bg-[var(--bg)] flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                  <Users aria-hidden="true" className="w-4 h-4" />
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                  <Users aria-hidden="true" className="w-4 h-4 text-[#ff6a3d]" />
                   <span>Fitur Team Terkunci pada Paket Starter (Gratis)</span>
                 </div>
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Upgrade ke paket <strong>Pro</strong> (hingga 3 akun dalam 1 tim), <strong>Scale</strong> (hingga 5 akun dalam 1 tim), atau <strong>Unlimited</strong> (hingga 10 akun dalam 1 tim) agar partner Anda bisa ikut mengawasi progres proyek freelancer.
+                <p className="text-xs sm:text-sm text-[var(--mute)] leading-relaxed">
+                  Upgrade ke paket <strong className="text-[var(--ink)] font-medium">Pro</strong> (hingga 3 akun dalam 1 tim), <strong className="text-[var(--ink)] font-medium">Scale</strong> (hingga 5 akun dalam 1 tim), atau <strong className="text-[var(--ink)] font-medium">Unlimited</strong> (hingga 10 akun dalam 1 tim) agar partner Anda bisa ikut mengawasi progres proyek freelancer.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onUpgradePlan}
-                className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 shrink-0"
+                className="min-h-[44px] px-5 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium inline-flex items-center gap-2 shrink-0 transition-opacity"
               >
                 <span>Upgrade Paket</span>
                 <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
@@ -181,7 +181,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                 <div className="md:col-span-8">
                   <label
                     htmlFor="team-name-input"
-                    className="block font-mono text-xs text-neutral-500 mb-1.5"
+                    className="block text-xs font-medium text-[var(--ink)] mb-1.5"
                   >
                     Nama Tim
                   </label>
@@ -191,7 +191,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                     placeholder="Contoh: Tim Produk PT Nusantara"
-                    className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                   />
                 </div>
                 <div className="md:col-span-4">
@@ -199,7 +199,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                     type="button"
                     onClick={() => void handleSaveTeam()}
                     disabled={saving}
-                    className="min-h-[44px] w-full px-5 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="min-h-[44px] w-full px-5 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50 transition-opacity"
                   >
                     {saving ? (
                       <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
@@ -212,24 +212,24 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
               </div>
 
               {/* Member Slots Table */}
-              <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
+              <div className="rounded-[20px] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden bg-[var(--bg)]">
                 {/* Owner Row */}
-                <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-[#F7F7F5]/60 dark:bg-[#111111]/60">
+                <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--soft)]/60">
                   <div>
-                    <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
+                    <div className="text-sm font-medium text-[var(--ink)]">
                       {userPrivate?.displayName || firebaseUser?.displayName || 'Pemilik Tim'}
                     </div>
-                    <div className="font-mono text-xs text-neutral-500">{ownerEmail}</div>
+                    <div className="font-mono text-xs text-[var(--mute)]">{ownerEmail}</div>
                   </div>
-                  <span className="font-mono text-[11px] px-2.5 py-1 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white">
+                  <span className="font-mono text-[11px] px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]">
                     Pemilik Tim (Akun 1/{capacity.maxAccounts})
                   </span>
                 </div>
 
                 {members.length === 0 ? (
-                  <div className="p-5 text-xs text-neutral-500">
+                  <div className="p-5 text-xs text-[var(--mute)]">
                     Belum ada partner yang diundang. Anda masih memiliki{' '}
-                    <strong className="text-[#0A0A0A] dark:text-white">
+                    <strong className="text-[var(--ink)] font-medium">
                       {capacity.remainingSlots} slot akun
                     </strong>{' '}
                     partner pada paket {planSpec.name}.
@@ -241,23 +241,23 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                       className="p-4 flex flex-wrap items-center justify-between gap-3"
                     >
                       <div>
-                        <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
+                        <div className="text-sm font-medium text-[var(--ink)]">
                           {m.name}{' '}
-                          <span className="font-mono text-[11px] text-neutral-400">
+                          <span className="font-mono text-[11px] text-[var(--mute)]">
                             · {m.roleLabel}
                           </span>
                         </div>
-                        <div className="font-mono text-xs text-neutral-500">{m.email}</div>
+                        <div className="font-mono text-xs text-[var(--mute)]">{m.email}</div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] text-neutral-400">
+                        <span className="font-mono text-[11px] text-[var(--mute)] tabular-nums">
                           Akun {idx + 2}/{capacity.maxAccounts}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleRemoveMember(m.email)}
                           aria-label={`Hapus ${m.email}`}
-                          className="min-h-[36px] px-2.5 py-1 border border-[#E5E5E3] dark:border-white/15 hover:border-[#0A0A0A] dark:hover:border-white text-xs text-neutral-600 dark:text-neutral-300 inline-flex items-center gap-1"
+                          className="min-h-[36px] px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--ink)] text-xs text-[var(--ink)] inline-flex items-center gap-1 transition-colors"
                         >
                           <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
                           <span>Hapus</span>
@@ -272,9 +272,9 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
               {capacity.remainingSlots > 0 ? (
                 <form
                   onSubmit={handleAddMemberToDraft}
-                  className="p-5 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/50 dark:bg-[#111111]/50 space-y-4"
+                  className="p-5 rounded-[20px] border border-[var(--line)] bg-[var(--bg)] space-y-4"
                 >
-                  <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
+                  <div className="text-xs font-medium text-[var(--ink)]">
                     Tambah Akun Partner ({capacity.remainingSlots} slot tersisa)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -284,7 +284,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                       onChange={(e) => setPartnerEmail(e.target.value)}
                       placeholder="email.partner@gmail.com"
                       required
-                      className="min-h-[42px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                      className="min-h-[42px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                     />
                     <input
                       type="text"
@@ -292,7 +292,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                       onChange={(e) => setPartnerName(e.target.value)}
                       placeholder="Nama Partner"
                       required
-                      className="min-h-[42px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                      className="min-h-[42px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                     />
                     <input
                       type="text"
@@ -300,21 +300,21 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                       onChange={(e) => setPartnerRole(e.target.value)}
                       placeholder="Peran (CTO / PM / Partner)"
                       required
-                      className="min-h-[42px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                      className="min-h-[42px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                     />
                   </div>
                   {localError && (
-                    <div className="p-3 border border-[#0A0A0A] dark:border-white bg-white dark:bg-[#0A0A0A] text-xs text-[#0A0A0A] dark:text-white">
+                    <div className="p-3 rounded-[14px] border border-red-600/30 bg-red-50 dark:bg-red-950/30 text-xs text-red-700 dark:text-red-300">
                       {localError}
                     </div>
                   )}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-[var(--mute)]">
                       Setelah menambah partner, klik &quot;Simpan &amp; Sinkronkan Tim&quot; agar akses proyek langsung aktif.
                     </span>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-4 py-2 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[40px] px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Plus aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>Tambahkan ke Daftar</span>
@@ -322,15 +322,15 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                   </div>
                 </form>
               ) : (
-                <div className="p-4 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/60 dark:bg-[#111111]/60 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <span className="text-neutral-600 dark:text-neutral-300">
+                <div className="p-4 rounded-[18px] border border-[var(--line)] bg-[var(--bg)] flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span className="text-[var(--mute)]">
                     Kapasitas tim Anda sudah mencapai batas maksimal paket {planSpec.name} ({capacity.maxAccounts} akun).
                   </span>
                   {userPrivate?.subscriptionPlan !== 'unlimited_649k' && (
                     <button
                       type="button"
                       onClick={onUpgradePlan}
-                      className="font-mono text-xs font-medium underline underline-offset-4 text-[#0A0A0A] dark:text-white"
+                      className="text-xs font-medium underline underline-offset-4 text-[var(--ink)]"
                     >
                       Upgrade Paket
                     </button>
@@ -339,63 +339,63 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
               )}
 
               {/* Live Preview of Projects Shared with Team */}
-              <div className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.12] space-y-3">
+              <div className="pt-4 border-t border-[var(--line)] space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white inline-flex items-center gap-2">
-                    <Eye aria-hidden="true" className="w-3.5 h-3.5" />
+                  <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-2">
+                    <Eye aria-hidden="true" className="w-3.5 h-3.5 text-[#ff6a3d]" />
                     <span>Progres Proyek yang Dapat Dipantau Tim ({myOwnedProjects.filter((p) => p.status !== 'blocked_violation').length})</span>
                   </div>
                   {myOwnedTeam && (
-                    <span className="font-mono text-[11px] text-neutral-500 inline-flex items-center gap-1">
-                      <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
+                    <span className="font-mono text-[11px] text-[var(--mute)] inline-flex items-center gap-1">
+                      <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Tersinkron ke {myOwnedTeam.memberEmails.length} partner</span>
                     </span>
                   )}
                 </div>
 
                 {myOwnedProjects.filter((p) => p.status !== 'blocked_violation').length === 0 ? (
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-[var(--mute)]">
                     Belum ada proyek aktif. Setiap proyek yang Anda buat akan otomatis terlihat oleh anggota tim untuk pemantauan progres freelancer.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto border border-[#E5E5E3] dark:border-white/[0.12]">
+                  <div className="overflow-x-auto rounded-[18px] border border-[var(--line)] bg-[var(--bg)]">
                     <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111] font-mono text-[11px] text-neutral-500">
-                          <th className="py-3 px-4">Proyek</th>
-                          <th className="py-3 px-4">Status Progres</th>
-                          <th className="py-3 px-4">Freelancer</th>
-                          <th className="py-3 px-4">Anggaran</th>
-                          <th className="py-3 px-4">Aksi</th>
+                        <tr className="border-b border-[var(--line)] bg-[var(--soft)]/60 font-mono text-[11px] text-[var(--mute)]">
+                          <th className="py-3 px-4 font-normal">Proyek</th>
+                          <th className="py-3 px-4 font-normal">Status Progres</th>
+                          <th className="py-3 px-4 font-normal">Freelancer</th>
+                          <th className="py-3 px-4 font-normal">Anggaran</th>
+                          <th className="py-3 px-4 font-normal">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
+                      <tbody className="divide-y divide-[var(--line)]">
                         {myOwnedProjects
                           .filter((p) => p.status !== 'blocked_violation')
                           .map((proj) => (
                             <tr key={proj.id}>
                               <td className="py-3 px-4">
-                                <div className="font-mono text-[11px] text-neutral-400">
+                                <div className="font-mono text-[11px] text-[var(--mute)]">
                                   {proj.code}
                                 </div>
-                                <div className="font-medium text-[#0A0A0A] dark:text-white">
+                                <div className="font-medium text-[var(--ink)]">
                                   {proj.title}
                                 </div>
                               </td>
-                              <td className="py-3 px-4 font-mono text-[11px] text-[#0A0A0A] dark:text-white">
+                              <td className="py-3 px-4 font-mono text-[11px] text-[var(--ink)]">
                                 {getProjectStatusLabel(proj.status)}
                               </td>
-                              <td className="py-3 px-4 text-neutral-600 dark:text-neutral-300">
+                              <td className="py-3 px-4 text-[var(--mute)]">
                                 {proj.assignedFreelancerName || 'Belum ditetapkan'}
                               </td>
-                              <td className="py-3 px-4 font-mono tabular-nums text-[#0A0A0A] dark:text-white">
+                              <td className="py-3 px-4 font-mono tabular-nums text-[var(--ink)]">
                                 {formatRupiah(proj.totalEstimatedBudget)}
                               </td>
                               <td className="py-3 px-4">
                                 <button
                                   type="button"
                                   onClick={() => onOpenProjectCode(proj.code)}
-                                  className="font-mono text-[11px] underline underline-offset-4 text-[#0A0A0A] dark:text-white"
+                                  className="text-xs font-medium underline underline-offset-4 text-[var(--ink)] hover:text-[#ff6a3d]"
                                 >
                                   Pantau
                                 </button>
@@ -413,22 +413,22 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
       )}
 
       {/* Partner View: Teams You Were Invited Into */}
-      <div className="border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]">
-        <div className="p-6 sm:p-8 border-b border-[#E5E5E3] dark:border-white/[0.12]">
-          <div className="font-mono text-[11px] text-neutral-400 mb-1">
-            AKSES PARTNER TIM
+      <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
+        <div className="p-6 sm:p-8 border-b border-[var(--line)]">
+          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)] mb-1">
+            Akses Partner Tim
           </div>
-          <h3 className="text-lg font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-white">
+          <h3 className="text-lg font-normal tracking-[-0.02em] text-[var(--ink)]">
             Tim yang Anda Ikuti ({memberTeams.length})
           </h3>
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-xs text-[var(--mute)] mt-1">
             Daftar tim tempat email Google Anda diundang sebagai partner untuk memantau progres proyek freelancer secara langsung.
           </p>
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
           {memberTeams.length === 0 ? (
-            <div className="text-xs text-neutral-500">
+            <div className="text-xs text-[var(--mute)]">
               Anda belum terdaftar sebagai anggota pada tim pemilik proyek lain.
             </div>
           ) : (
@@ -437,15 +437,15 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                 {memberTeams.map((team) => (
                   <div
                     key={team.id}
-                    className="p-4 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/60 dark:bg-[#111111]/60 space-y-1.5"
+                    className="p-5 rounded-[20px] border border-[var(--line)] bg-[var(--bg)] space-y-1.5"
                   >
-                    <div className="font-mono text-[11px] text-neutral-400">
+                    <div className="font-mono text-[11px] text-[var(--mute)]">
                       Pemilik: {team.ownerName}
                     </div>
-                    <div className="text-base font-medium text-[#0A0A0A] dark:text-white">
+                    <div className="text-base font-medium text-[var(--ink)]">
                       {team.name}
                     </div>
-                    <div className="font-mono text-xs text-neutral-500">
+                    <div className="font-mono text-xs text-[var(--mute)] tabular-nums">
                       {1 + team.members.length} / {team.maxAccounts} akun aktif
                     </div>
                   </div>
@@ -453,47 +453,47 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
               </div>
 
               <div className="space-y-3">
-                <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
+                <div className="text-xs font-medium text-[var(--ink)]">
                   Progres Proyek Tim ({teamSharedProjects.length})
                 </div>
                 {teamSharedProjects.length === 0 ? (
-                  <div className="text-xs text-neutral-500">
+                  <div className="text-xs text-[var(--mute)]">
                     Belum ada proyek yang dibagikan oleh pemilik tim.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border border-[#E5E5E3] dark:border-white/[0.12]">
+                  <div className="overflow-x-auto rounded-[18px] border border-[var(--line)] bg-[var(--bg)]">
                     <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111] font-mono text-[11px] text-neutral-500">
-                          <th className="py-3 px-4">Proyek</th>
-                          <th className="py-3 px-4">Pemilik</th>
-                          <th className="py-3 px-4">Status Progres</th>
-                          <th className="py-3 px-4">Freelancer</th>
-                          <th className="py-3 px-4">Pembayaran</th>
-                          <th className="py-3 px-4">Aksi</th>
+                        <tr className="border-b border-[var(--line)] bg-[var(--soft)]/60 font-mono text-[11px] text-[var(--mute)]">
+                          <th className="py-3 px-4 font-normal">Proyek</th>
+                          <th className="py-3 px-4 font-normal">Pemilik</th>
+                          <th className="py-3 px-4 font-normal">Status Progres</th>
+                          <th className="py-3 px-4 font-normal">Freelancer</th>
+                          <th className="py-3 px-4 font-normal">Pembayaran</th>
+                          <th className="py-3 px-4 font-normal">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
+                      <tbody className="divide-y divide-[var(--line)]">
                         {teamSharedProjects.map((proj) => (
                           <tr key={proj.id}>
                             <td className="py-3 px-4">
-                              <div className="font-mono text-[11px] text-neutral-400">
+                              <div className="font-mono text-[11px] text-[var(--mute)]">
                                 {proj.code}
                               </div>
-                              <div className="font-medium text-[#0A0A0A] dark:text-white">
+                              <div className="font-medium text-[var(--ink)]">
                                 {proj.title}
                               </div>
                             </td>
-                            <td className="py-3 px-4 text-neutral-600 dark:text-neutral-300">
+                            <td className="py-3 px-4 text-[var(--mute)]">
                               {proj.ownerName}
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-[#0A0A0A] dark:text-white">
+                            <td className="py-3 px-4 font-mono text-[11px] text-[var(--ink)]">
                               {getProjectStatusLabel(proj.status)}
                             </td>
-                            <td className="py-3 px-4 text-neutral-600 dark:text-neutral-300">
+                            <td className="py-3 px-4 text-[var(--mute)]">
                               {proj.assignedFreelancerName || 'Mencari freelancer'}
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
+                            <td className="py-3 px-4 font-mono text-[11px] text-[var(--mute)] tabular-nums">
                               {proj.paymentMethod === 'auto_escrow' ? 'Escrow' : 'Manual'} ·{' '}
                               {formatRupiah(proj.totalEstimatedBudget)}
                             </td>
@@ -501,7 +501,7 @@ export const TeamWorkspacePanel: React.FC<TeamWorkspacePanelProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenProjectCode(proj.code)}
-                                className="font-mono text-[11px] underline underline-offset-4 text-[#0A0A0A] dark:text-white"
+                                className="text-xs font-medium underline underline-offset-4 text-[var(--ink)] hover:text-[#ff6a3d]"
                               >
                                 Detail
                               </button>

@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { motion } from 'motion/react';
 import {
   DigitalProduct,
   FilterState,
@@ -37,23 +36,6 @@ interface ProJobPageProps {
   totalEscrowProtected: number;
 }
 
-const GridSpacer: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-  >
-    <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] h-12 sm:h-16 relative overflow-hidden">
-      <motion.span
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: false, amount: 0.4 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute bottom-0 left-0 right-0 h-[1px] bg-[#0A0A0A]/25 dark:bg-white/25 origin-left block"
-      />
-    </div>
-  </div>
-);
-
 export const ProJobPage: React.FC<ProJobPageProps> = ({
   projects,
   totalProjectsCount,
@@ -85,23 +67,21 @@ export const ProJobPage: React.FC<ProJobPageProps> = ({
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full pb-12">
       {/* Minimalist Top Context Bar */}
-      <div className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14 bg-[#F7F7F5]/60 dark:bg-[#111111]/60">
-        <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] px-6 sm:px-12 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBackToRecruiterLanding}
-            className="min-h-[38px] inline-flex items-center gap-2 font-mono text-xs text-[#0A0A0A] dark:text-white hover:opacity-70 transition-opacity"
-          >
-            <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-            <span>Kembali</span>
-          </button>
+      <div className="max-w-[1040px] mx-auto px-6 pt-6 flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBackToRecruiterLanding}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 bg-[var(--surface)] border border-[var(--line)] text-[13.5px] font-medium text-[var(--ink)] hover:opacity-80 transition-opacity"
+        >
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+          <span>Kembali ke Prolab</span>
+        </button>
 
-          <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-            <strong className="text-[#0A0A0A] dark:text-white">ProJob</strong>
-          </div>
-        </div>
+        <span className="rounded-full px-3.5 py-1.5 bg-[var(--soft)] text-[13px] font-medium text-[var(--ink)]">
+          ProJob Hub
+        </span>
       </div>
 
       {/* 1. ProJob Freelancer Hero & Search */}
@@ -119,9 +99,7 @@ export const ProJobPage: React.FC<ProJobPageProps> = ({
         onJumpToExplorer={jumpToExplorer}
       />
 
-      <GridSpacer />
-
-      {/* 2. Project Cards & Filter Explorer (Moved from Landing Page) */}
+      {/* 2. Project Cards & Filter Explorer */}
       <ProjectExplorer
         projects={projects}
         totalProjectsCount={totalProjectsCount}
@@ -133,17 +111,13 @@ export const ProJobPage: React.FC<ProJobPageProps> = ({
         onOpenPostProject={onOpenPostProject}
       />
 
-      <GridSpacer />
-
-      {/* 3. Freelancer Profile Directory Cards (Moved from Landing Page) */}
+      {/* 3. Freelancer Profile Directory Cards */}
       <TopTalentsSection
         talents={talents}
         invitedTalentIds={invitedTalentIds}
         onInviteTalent={onInviteTalent}
         onOpenProfile={onOpenProfile}
       />
-
-      <GridSpacer />
 
       {/* 4. Ready-Made Digital Products */}
       <ProductsMarketplace
@@ -152,15 +126,11 @@ export const ProJobPage: React.FC<ProJobPageProps> = ({
         onPurchaseProduct={onPurchaseProduct}
       />
 
-      <GridSpacer />
-
       {/* 5. Freelancer Subscription Plans (79K / 199K / 399K) */}
       <PricingSection
         onOpenProlabMake={onBackToRecruiterLanding}
         onSelectFreelancerPlan={onSelectFreelancerPlan}
       />
-
-      <GridSpacer />
     </div>
   );
 };

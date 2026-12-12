@@ -151,39 +151,39 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]">
-        <div className="p-6 sm:p-8 border-b border-[#E5E5E3] dark:border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
+        <div className="p-6 sm:p-8 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] text-neutral-400 mb-1">
-              AUTO GENERATE CONTRACT · PERJANJIAN PROYEK
+            <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)] mb-1">
+              Auto Generate Contract · Perjanjian Proyek
             </div>
-            <h2 className="text-xl font-medium tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
+            <h2 className="text-xl font-normal tracking-[-0.025em] text-[var(--ink)]">
               Generator Kontrak Proyek ({quota.used}/{quota.total} Terpakai)
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            <p className="text-xs sm:text-sm text-[var(--mute)] mt-1">
               Terbitkan dokumen perjanjian proyek resmi mencakup ruang lingkup, tarif, mekanisme Escrow/Manual, dan transfer hak kekayaan intelektual 100%.
             </p>
           </div>
-          <div className="font-mono text-xs px-3.5 py-2 border border-[#E5E5E3] dark:border-white/[0.16] bg-[#F7F7F5] dark:bg-[#111111] shrink-0">
-            Paket {planSpec.name}: <strong className="text-[#0A0A0A] dark:text-white">{planSpec.contractLabel}</strong>
+          <div className="text-xs px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--mute)] shrink-0">
+            Paket {planSpec.name}: <strong className="text-[var(--ink)] font-medium">{planSpec.contractLabel}</strong>
           </div>
         </div>
 
         {!quota.eligible ? (
-          <div className="p-6 sm:p-8 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="p-6 sm:p-8 bg-[var(--bg)] flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                <Lock aria-hidden="true" className="w-4 h-4" />
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                <Lock aria-hidden="true" className="w-4 h-4 text-[#ff6a3d]" />
                 <span>Tersedia Khusus Paket Scale &amp; Unlimited</span>
               </div>
-              <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Fitur Auto Generate Contract tidak tersedia pada paket Starter dan Pro. Upgrade ke paket <strong>Scale</strong> (1 kontrak perjanjian) atau <strong>Unlimited</strong> (hingga 3 kontrak perjanjian) untuk mengaktifkan generator kontrak otomatis.
+              <p className="text-xs sm:text-sm text-[var(--mute)] leading-relaxed">
+                Fitur Auto Generate Contract tidak tersedia pada paket Starter dan Pro. Upgrade ke paket <strong className="text-[var(--ink)] font-medium">Scale</strong> (1 kontrak perjanjian) atau <strong className="text-[var(--ink)] font-medium">Unlimited</strong> (hingga 3 kontrak perjanjian) untuk mengaktifkan generator kontrak otomatis.
               </p>
             </div>
             <button
               type="button"
               onClick={onUpgradePlan}
-              className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 shrink-0"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium inline-flex items-center gap-2 shrink-0 transition-opacity"
             >
               <span>Upgrade ke Scale / Unlimited</span>
               <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
@@ -192,15 +192,15 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
         ) : (
           <form onSubmit={(e) => void handleGenerate(e)} className="p-6 sm:p-8 space-y-5">
             {!quota.allowed && (
-              <div className="p-4 border border-[#0A0A0A] dark:border-white bg-[#F7F7F5] dark:bg-[#111111] flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="text-[#0A0A0A] dark:text-white">
+              <div className="p-4 rounded-[18px] border border-[var(--line)] bg-[var(--bg)] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-[var(--ink)]">
                   Kuota Auto Generate Contract pada paket {planSpec.name} telah habis ({quota.used}/{quota.total}).
                 </span>
                 {userPrivate?.subscriptionPlan !== 'unlimited_649k' && (
                   <button
                     type="button"
                     onClick={onUpgradePlan}
-                    className="font-mono font-medium underline underline-offset-4 text-[#0A0A0A] dark:text-white"
+                    className="font-medium underline underline-offset-4 text-[var(--ink)]"
                   >
                     Upgrade ke Unlimited (3 Kontrak)
                   </button>
@@ -212,7 +212,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
               <div>
                 <label
                   htmlFor="contract-project-select"
-                  className="block font-mono text-xs text-neutral-500 mb-1.5"
+                  className="block text-xs font-medium text-[var(--ink)] mb-1.5"
                 >
                   Pilih Proyek
                 </label>
@@ -221,7 +221,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   value={selectedProjectId}
                   onChange={(e) => setSelectedProjectId(e.target.value)}
                   disabled={eligibleProjects.length === 0 || !quota.allowed}
-                  className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                 >
                   {eligibleProjects.length === 0 ? (
                     <option value="">Belum ada proyek aktif</option>
@@ -238,7 +238,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
               <div>
                 <label
                   htmlFor="contract-entity-input"
-                  className="block font-mono text-xs text-neutral-500 mb-1.5"
+                  className="block text-xs font-medium text-[var(--ink)] mb-1.5"
                 >
                   Nama Entitas / Klien (Pihak Pertama)
                 </label>
@@ -250,14 +250,14 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   placeholder="PT / CV / Nama Pemilik Proyek"
                   required
                   disabled={!quota.allowed}
-                  className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="contract-city-input"
-                  className="block font-mono text-xs text-neutral-500 mb-1.5"
+                  className="block text-xs font-medium text-[var(--ink)] mb-1.5"
                 >
                   Domisili Hukum / Kota
                 </label>
@@ -269,7 +269,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   placeholder="Jakarta"
                   required
                   disabled={!quota.allowed}
-                  className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
             <div>
               <label
                 htmlFor="contract-clauses-input"
-                className="block font-mono text-xs text-neutral-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Pasal / Ketentuan Khusus Tambahan (Opsional)
               </label>
@@ -288,18 +288,18 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                 onChange={(e) => setCustomClauses(e.target.value)}
                 disabled={!quota.allowed}
                 placeholder="Contoh: Maksimal 3 kali revisi minor per milestone, laporan progres wajib dikirim setiap hari Jumat..."
-                className="w-full p-3 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white"
+                className="w-full p-3.5 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)]"
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <span className="font-mono text-xs text-neutral-500">
-                Sisa kuota generate: <strong className="text-[#0A0A0A] dark:text-white">{quota.remaining} kontrak</strong>
+              <span className="text-xs text-[var(--mute)]">
+                Sisa kuota generate: <strong className="font-mono text-[var(--ink)]">{quota.remaining} kontrak</strong>
               </span>
               <button
                 type="submit"
                 disabled={generating || !quota.allowed || eligibleProjects.length === 0}
-                className="min-h-[44px] px-6 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 disabled:opacity-40"
+                className="min-h-[44px] px-6 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium inline-flex items-center gap-2 disabled:opacity-40 transition-opacity"
               >
                 {generating ? (
                   <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
@@ -315,11 +315,11 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
 
       {/* Generated Contracts Archive + Live Document Viewer */}
       {myProjectContracts.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
           {/* Left list */}
-          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-            <div className="p-4 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 font-mono text-xs text-neutral-500">
-              ARSIP KONTRAK ({myProjectContracts.length})
+          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[var(--line)] divide-y divide-[var(--line)]">
+            <div className="p-4 bg-[var(--bg)] font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)]">
+              Arsip Kontrak ({myProjectContracts.length})
             </div>
             {myProjectContracts.map((ctr) => {
               const selected = activeContract?.id === ctr.id;
@@ -330,18 +330,18 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   onClick={() => setActivePreviewId(ctr.id)}
                   className={`w-full text-left p-4 transition-colors space-y-1.5 ${
                     selected
-                      ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]'
-                      : 'hover:bg-[#F7F7F5]/60 dark:hover:bg-[#111111]/60 text-[#0A0A0A] dark:text-white'
+                      ? 'bg-[var(--ink)] text-[var(--bg)]'
+                      : 'hover:bg-[var(--bg)] text-[var(--ink)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                     <span>{ctr.contractNumber}</span>
-                    <span className="uppercase">{ctr.status === 'issued' ? 'RESMI' : 'DRAFT'}</span>
+                    <span className="uppercase">{ctr.status === 'issued' ? 'Resmi' : 'Draft'}</span>
                   </div>
                   <div className="text-sm font-medium line-clamp-1">{ctr.projectTitle}</div>
                   <div
-                    className={`font-mono text-[11px] ${
-                      selected ? 'opacity-75' : 'text-neutral-500'
+                    className={`font-mono text-[11px] tabular-nums ${
+                      selected ? 'opacity-75' : 'text-[var(--mute)]'
                     }`}
                   >
                     {formatRupiah(ctr.totalValue)} · {ctr.freelancerName}
@@ -354,12 +354,12 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
           {/* Right preview */}
           {activeContract && (
             <div className="lg:col-span-8 p-6 sm:p-8 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E5E5E3] dark:border-white/[0.12]">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
                 <div>
-                  <div className="font-mono text-xs text-neutral-500">
+                  <div className="font-mono text-xs text-[var(--mute)]">
                     {activeContract.contractNumber} · {activeContract.projectCode}
                   </div>
-                  <h3 className="text-lg font-medium text-[#0A0A0A] dark:text-white mt-0.5">
+                  <h3 className="text-lg font-medium text-[var(--ink)] mt-0.5">
                     {activeContract.projectTitle}
                   </h3>
                 </div>
@@ -368,11 +368,11 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyContract(activeContract)}
-                    className="min-h-[38px] px-3 py-1.5 border border-[#E5E5E3] dark:border-white/15 hover:border-[#0A0A0A] dark:hover:border-white font-mono text-xs text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--ink)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors"
                   >
                     {copiedId === activeContract.id ? (
                       <>
-                        <Check aria-hidden="true" className="w-3.5 h-3.5" />
+                        <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-500" />
                         <span>Disalin</span>
                       </>
                     ) : (
@@ -385,7 +385,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownloadContract(activeContract)}
-                    className="min-h-[38px] px-3 py-1.5 border border-[#E5E5E3] dark:border-white/15 hover:border-[#0A0A0A] dark:hover:border-white font-mono text-xs text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--ink)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Download aria-hidden="true" className="w-3.5 h-3.5" />
                     <span>Unduh</span>
@@ -393,7 +393,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="min-h-[38px] px-3 py-1.5 border border-[#E5E5E3] dark:border-white/15 hover:border-[#0A0A0A] dark:hover:border-white font-mono text-xs text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--ink)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Printer aria-hidden="true" className="w-3.5 h-3.5" />
                     <span>Cetak</span>
@@ -403,13 +403,13 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                       type="button"
                       onClick={() => void handleFinalize(activeContract.id)}
                       disabled={finalizingId === activeContract.id}
-                      className="min-h-[38px] px-3.5 py-1.5 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[38px] px-4 py-1.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] text-xs font-medium inline-flex items-center gap-1.5"
                     >
                       <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>Finalisasi Resmi</span>
                     </button>
                   ) : (
-                    <span className="min-h-[38px] px-3 py-1.5 border border-[#0A0A0A] dark:border-white font-mono text-xs font-medium text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5">
+                    <span className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5">
                       <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>Kontrak Resmi (Issued)</span>
                     </span>
@@ -417,7 +417,7 @@ export const ContractGeneratorPanel: React.FC<ContractGeneratorPanelProps> = ({
                 </div>
               </div>
 
-              <pre className="p-5 sm:p-6 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#FBFBF9] dark:bg-[#111111] font-mono text-xs leading-relaxed text-[#0A0A0A] dark:text-neutral-200 whitespace-pre-wrap overflow-x-auto">
+              <pre className="p-5 sm:p-6 rounded-[18px] border border-[var(--line)] bg-[var(--bg)] font-mono text-xs leading-relaxed text-[var(--ink)] whitespace-pre-wrap overflow-x-auto">
                 {activeContract.contractBody}
               </pre>
             </div>

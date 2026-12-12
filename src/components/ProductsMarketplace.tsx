@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-} from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { DigitalProduct, ProjectCategory } from '../types/prolab';
 import { formatRupiah } from '../utils/marketplaceLogic';
@@ -15,6 +11,12 @@ interface ProductsMarketplaceProps {
 }
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const handleSpotlightMove = (e: React.MouseEvent<HTMLElement>) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+};
 
 export const ProductsMarketplace: React.FC<ProductsMarketplaceProps> = ({
   products,
@@ -33,196 +35,154 @@ export const ProductsMarketplace: React.FC<ProductsMarketplaceProps> = ({
     <section
       id="ready-made-products"
       aria-labelledby="products-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="max-w-[1040px] mx-auto px-6 pt-20 scroll-mt-20"
     >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        {/* Geometric Crosshair Intersection Markers */}
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-
-        {/* 1. Spacious 2-Column Geometric Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
-        >
-          <div className="lg:col-span-7 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-            <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-              03 / Products
-            </p>
-            <h2
-              id="products-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-            >
-              Ready-Made Digital Products
-            </h2>
-          </div>
-
-          <div className="lg:col-span-5 p-8 sm:p-12 flex items-end bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-            <div
-              role="group"
-              aria-label="Filter kategori produk digital"
-              className="flex items-center gap-1.5 flex-wrap"
-            >
-              {(['All', 'Web Dev', 'Mobile Apps', 'UI/UX', 'Automation/API'] as ProjectCategory[]).map(
-                (cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`min-h-[36px] px-3.5 py-1 text-xs font-mono transition-colors whitespace-nowrap shrink-0 border ${
-                        active
-                          ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] border-[#0A0A0A] dark:border-white font-medium'
-                          : 'bg-white dark:bg-[#0A0A0A] text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white border-[#E5E5E3] dark:border-white/[0.12]'
-                      }`}
-                    >
-                      {cat === 'All' ? 'Semua' : cat}
-                    </button>
-                  );
-                }
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* 2. Spacious 2x2 Geometric Product Grid */}
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
-          {filteredProducts.map((product, index) => {
-            const isPurchased = purchasedProductIds.includes(product.id);
-            const isExpanded = expandedProductId === product.id;
-
-            return (
-              <motion.article
-                key={product.id}
-                initial={{ opacity: 0, y: 24, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: false, amount: 0.18 }}
-                transition={{ duration: 0.5, delay: (index % 2) * 0.08, ease: EASE_OUT }}
-                className={`p-8 sm:p-12 flex flex-col justify-between gap-10 hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors border-[#E5E5E3] dark:border-white/[0.12] ${
-                  index < filteredProducts.length - 2 ? 'md:border-b' : ''
-                } ${index % 2 === 0 ? 'md:border-r' : ''}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
-                    <span>{product.category}</span>
-                    <span>{product.code}</span>
-                  </div>
-
-                  <h3 className="text-xl font-medium tracking-[-0.025em] text-[#0A0A0A] dark:text-white mb-4 leading-snug">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedProductId(isExpanded ? null : product.id)
-                      }
-                      className="text-left hover:underline underline-offset-4 focus-visible:outline-none focus-visible:underline"
-                    >
-                      {product.title}
-                    </button>
-                  </h3>
-
-                  <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                    {product.techStack.join(' · ')}
-                  </div>
-
-                  {/* Inline Expandable Deliverables Panel */}
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.24, ease: EASE_OUT }}
-                        className="overflow-hidden"
-                      >
-                        <ul className="mt-6 pt-5 border-t border-[#E5E5E3] dark:border-white/[0.1] space-y-2 text-xs text-neutral-600 dark:text-neutral-300">
-                          {product.highlights.map((h) => (
-                            <li key={h} className="flex items-start gap-2">
-                              <Check
-                                aria-hidden="true"
-                                className="w-3.5 h-3.5 text-[#0A0A0A] dark:text-white shrink-0 mt-0.5"
-                              />
-                              <span>{h}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Clean Bottom Footer */}
-                <div className="pt-5 border-t border-[#E5E5E3] dark:border-white/[0.1] flex items-center justify-between gap-4">
-                  <div className="font-mono text-base font-medium text-[#0A0A0A] dark:text-white tabular-nums">
-                    {formatRupiah(product.price)}
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      aria-label={`Spesifikasi ${product.code}`}
-                      onClick={() =>
-                        setExpandedProductId(isExpanded ? null : product.id)
-                      }
-                      className="min-h-[40px] px-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white transition-colors inline-flex items-center gap-1"
-                    >
-                      <span>Detail</span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={`w-3.5 h-3.5 transition-transform ${
-                          isExpanded ? 'rotate-180 text-[#0A0A0A] dark:text-white' : ''
-                        }`}
-                      />
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label={
-                        isPurchased
-                          ? `Lisensi Aktif ${product.code}`
-                          : `Beli via Escrow ${product.code}`
-                      }
-                      onClick={() => {
-                        if (!isPurchased) {
-                          onPurchaseProduct(product);
-                        } else {
-                          setExpandedProductId(isExpanded ? null : product.id);
-                        }
-                      }}
-                      className="min-h-[40px] px-4 py-2 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] text-xs font-mono font-medium transition-colors inline-flex items-center gap-1.5"
-                    >
-                      {isPurchased ? (
-                        <>
-                          <Check aria-hidden="true" className="w-3.5 h-3.5" />
-                          <span>Aktif</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Beli</span>
-                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end mb-9">
+        <div>
+          <h2
+            id="products-heading"
+            className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
+          >
+            Produk digital siap pakai
+          </h2>
         </div>
+
+        <div
+          role="group"
+          aria-label="Filter kategori produk digital"
+          className="flex items-center md:justify-end gap-2 flex-wrap"
+        >
+          {(['All', 'Web Dev', 'Mobile Apps', 'UI/UX', 'Automation/API'] as ProjectCategory[]).map(
+            (cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]'
+                      : 'bg-[var(--surface)] text-[var(--mute)] border-[var(--line)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {cat === 'All' ? 'Semua' : cat}
+                </button>
+              );
+            }
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {filteredProducts.map((product) => {
+          const isPurchased = purchasedProductIds.includes(product.id);
+          const isExpanded = expandedProductId === product.id;
+
+          return (
+            <article
+              key={product.id}
+              onMouseMove={handleSpotlightMove}
+              className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 sm:p-7 flex flex-col justify-between gap-6"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--mute)] mb-3">
+                  <span>{product.category}</span>
+                  <span className="font-mono">{product.code}</span>
+                </div>
+
+                <h3 className="text-[19px] font-medium tracking-[-0.02em] text-[var(--ink)] mb-3 leading-snug">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedProductId(isExpanded ? null : product.id)}
+                    className="text-left hover:underline underline-offset-4"
+                  >
+                    {product.title}
+                  </button>
+                </h3>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {product.techStack.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-full px-3 py-0.5 bg-[var(--bg)] border border-[var(--line)] text-[12px] text-[var(--mute)]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT }}
+                      className="overflow-hidden"
+                    >
+                      <ul className="mt-5 pt-4 border-t border-[var(--line)] space-y-2 text-[13px] text-[var(--mute)]">
+                        {product.highlights.map((h) => (
+                          <li key={h} className="flex items-start gap-2">
+                            <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#ff6a3d] shrink-0 mt-0.5" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between gap-4">
+                <div className="text-[16px] font-medium text-[var(--ink)] tabular-nums">
+                  {formatRupiah(product.price)}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedProductId(isExpanded ? null : product.id)}
+                    className="rounded-full px-3.5 py-2 bg-[var(--bg)] border border-[var(--line)] text-[13px] font-medium text-[var(--mute)] hover:text-[var(--ink)] transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>Detail</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        isExpanded ? 'rotate-180 text-[var(--ink)]' : ''
+                      }`}
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isPurchased) {
+                        onPurchaseProduct(product);
+                      } else {
+                        setExpandedProductId(isExpanded ? null : product.id);
+                      }
+                    }}
+                    className="rounded-full px-4 py-2 bg-[var(--btn)] text-[var(--btnink)] text-[13px] font-medium hover:opacity-85 transition-opacity inline-flex items-center gap-1.5"
+                  >
+                    {isPurchased ? (
+                      <>
+                        <Check aria-hidden="true" className="w-3.5 h-3.5" />
+                        <span>Aktif</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Beli</span>
+                        <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

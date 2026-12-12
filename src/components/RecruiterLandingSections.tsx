@@ -1,10 +1,33 @@
-import React, { useRef } from 'react';
-import { ArrowUpRight, Check, ShieldAlert, ShieldCheck, Clock, Layers, Users, Wallet, Sliders, Award } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  Award,
+  BarChart3,
+  Check,
+  Clock,
+  CreditCard,
+  DollarSign,
+  Layers,
+  ShieldAlert,
+  ShieldCheck,
+  Slash,
+  Users,
+} from 'lucide-react';
+import { motion } from 'motion/react';
 import { SubscriptionPlanId } from '../types/prolab';
-import { SUBSCRIPTION_PLANS } from '../utils/marketplaceLogic';
+import { SUBSCRIPTION_PLANS, formatRupiah } from '../utils/marketplaceLogic';
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const handleSpotlightMove = (e: React.MouseEvent<HTMLElement>) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+};
+
+/* ============================================================================
+ * 1. HERO + INTERACTIVE ORB STAGE + TRUST COUNTER BAR
+ * ============================================================================ */
 
 interface RecruiterHeroProps {
   onOpenCreateProject: () => void;
@@ -12,236 +35,265 @@ interface RecruiterHeroProps {
   onScrollToPricing: () => void;
 }
 
-export const RecruiterHeroSection: React.FC<RecruiterHeroProps> = ({
-  onOpenCreateProject,
-  onOpenProJob,
-  onScrollToPricing,
-}) => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const leftColumnY = useTransform(scrollYProgress, [0, 1], [0, -10]);
+const ORB_MODES = [
+  {
+    id: 0,
+    label: 'Rekrut tim',
+    title: 'Rekrut multi-role dalam satu proyek',
+    desc: 'Frontend, Backend, Fullstack, UI/UX, dan Marketing dengan tarif yang transparan.',
+    orbClass: 'prolab-o1',
+  },
+  {
+    id: 1,
+    label: 'Escrow',
+    title: 'Escrow yang melindungi dana Anda',
+    desc: 'Dana ditahan di Rekening Bersama dan dicairkan per tahap saat hasil kerja disetujui.',
+    orbClass: 'prolab-o2',
+  },
+  {
+    id: 2,
+    label: 'ProJob',
+    title: 'Temukan tender dan freelancer di ProJob',
+    desc: 'Cari proyek sebagai freelancer atau buka bid untuk menerima proposal.',
+    orbClass: 'prolab-o3',
+  },
+];
+
+function AnimatedTrustNumber({
+  target,
+  decimals = 0,
+  prefix = '',
+  suffix = '',
+  fallback,
+}: {
+  target: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  fallback: string;
+}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [display, setDisplay] = useState(fallback);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !hasAnimated.current) {
+            hasAnimated.current = true;
+            io.disconnect();
+            let t0: number | null = null;
+            const step = (ts: number) => {
+              t0 = t0 ?? ts;
+              const p = Math.min((ts - t0) / 1300, 1);
+              const val = target * (1 - Math.pow(1 - p, 3));
+              setDisplay(
+                `${prefix}${val.toLocaleString('id-ID', {
+                  minimumFractionDigits: decimals,
+                  maximumFractionDigits: decimals,
+                })}${suffix}`
+              );
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target, decimals, prefix, suffix]);
 
   return (
-    <section
-      ref={sectionRef}
-      className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14 overflow-hidden"
+    <b
+      ref={ref}
+      className="block font-normal text-[28px] tracking-[-0.03em] text-[var(--ink)] tabular-nums"
     >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
+      {display}
+    </b>
+  );
+}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Column (Span 7) */}
-          <motion.div
-            style={{ y: leftColumnY }}
-            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: false, amount: 0.25 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-            className="lg:col-span-7 p-6 sm:p-12 lg:p-16 flex flex-col justify-between gap-10 border-b lg:border-b-0 lg:border-r border-[#E5E5E3] dark:border-white/[0.12]"
-          >
-            <div>
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
-                PROLAB · PROJECT PLATFORM
-              </div>
+export const RecruiterHeroSection: React.FC<RecruiterHeroProps> = ({
+  onOpenCreateProject,
+  onScrollToPricing,
+}) => {
+  const [activeOrbIndex, setActiveOrbIndex] = useState(0);
+  const headlineWords = 'Bangun proyek lebih cepat. Rekrut tim terbaik.'.split(' ');
+  const activeMode = ORB_MODES[activeOrbIndex];
 
-              <h1
-                style={{ textWrap: 'balance' }}
-                className="text-3xl sm:text-5xl lg:text-[54px] font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white leading-[1.06] mb-6"
-              >
-                Bangun Proyek Lebih Cepat. Rekrut Tim Terbaik.
-              </h1>
-
-              <p className="text-sm sm:text-base text-neutral-500 dark:text-neutral-400 leading-[1.65] max-w-lg">
-                Buat proyek teknologi atau desain, atur role dan batas tarif per jam hingga{' '}
-                <strong className="font-medium text-[#0A0A0A] dark:text-white">
-                  Rp 500K / jam
-                </strong>
-                , dan bayar aman lewat Escrow mulai 0,75% atau Manual 0%.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenCreateProject}
-                  className="min-h-[46px] px-6 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 transition-colors"
+  return (
+    <section className="max-w-[1040px] mx-auto px-6">
+      {/* Asymmetric Editorial Hero */}
+      <div className="pt-[72px] pb-10 grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-8 md:gap-10 items-end">
+        <h1 className="font-normal text-[clamp(36px,5.4vw,58px)] leading-[1.05] tracking-[-0.035em] text-[var(--ink)]">
+          {headlineWords.map((word, idx) => (
+            <React.Fragment key={`${word}-${idx}`}>
+              <span className="prolab-word-mask">
+                <i
+                  className="prolab-word-inner"
+                  style={{ animationDelay: `${idx * 0.08 + 0.08}s` }}
                 >
-                  <span>Buat Proyek</span>
-                  <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-                </button>
+                  {word}
+                </i>
+              </span>
+              {idx < headlineWords.length - 1 ? ' ' : ''}
+            </React.Fragment>
+          ))}
+        </h1>
 
-                <button
-                  type="button"
-                  onClick={onScrollToPricing}
-                  className="min-h-[46px] px-6 py-2.5 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#161616] font-mono text-xs font-medium transition-colors"
-                >
-                  Lihat Harga
-                </button>
-              </div>
-            </div>
-
-            {/* Minimalist Bottom Key Highlights */}
-            <div className="pt-8 border-t border-[#E5E5E3] dark:border-white/[0.12] grid grid-cols-3 gap-4 sm:gap-8">
-              <div>
-                <div className="font-mono text-lg sm:text-xl font-medium text-[#0A0A0A] dark:text-white tabular-nums">
-                  Rp 20K+
-                </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Min. tarif role/jam
-                </div>
-              </div>
-              <div>
-                <div className="font-mono text-lg sm:text-xl font-medium text-[#0A0A0A] dark:text-white tabular-nums">
-                  0% / 0,75%
-                </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Manual / Escrow
-                </div>
-              </div>
-              <div>
-                <div className="font-mono text-lg sm:text-xl font-medium text-[#0A0A0A] dark:text-white tabular-nums">
-                  100%
-                </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Hak milik kode
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Column (Span 5): 2x2 Geometric Spec Grid */}
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: 0.04, ease: EASE_OUT }}
-              className="p-8 sm:p-10 flex flex-col justify-between border-b sm:border-r border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]"
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: EASE_OUT }}
+        >
+          <p className="text-[var(--mute)] max-w-[380px] text-[15px]">
+            Buat proyek teknologi atau desain, atur role dan batas tarif per jam hingga Rp 500K, dan bayar aman lewat Escrow mulai 0,75%.
+          </p>
+          <div className="flex flex-wrap gap-2.5 mt-[22px]">
+            <button
+              type="button"
+              onClick={onOpenCreateProject}
+              className="inline-flex items-center justify-center gap-2 rounded-full px-[18px] py-[9px] text-[14px] font-medium bg-[var(--btn)] text-[var(--btnink)] hover:opacity-85 active:scale-[0.97] transition-all"
             >
-              <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                Batas Gaji Bid
-              </span>
-              <div className="font-mono text-xl xl:text-2xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white tabular-nums whitespace-nowrap my-6">
-                &gt;30K - 500K
-              </div>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Kontrol tarif per jam
-              </span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_OUT }}
-              className="p-8 sm:p-10 flex flex-col justify-between border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/50 dark:bg-[#111111]/50"
+              Buat proyek
+            </button>
+            <button
+              type="button"
+              onClick={onScrollToPricing}
+              className="inline-flex items-center justify-center gap-2 rounded-full px-[18px] py-[9px] text-[14px] font-medium bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] hover:opacity-85 active:scale-[0.97] transition-all"
             >
-              <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                Fee Escrow / Manual
-              </span>
-              <div className="font-mono text-xl xl:text-2xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white tabular-nums whitespace-nowrap my-6">
-                0,75% / 0%
-              </div>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Transparan di semua paket
-              </span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: EASE_OUT }}
-              className="p-8 sm:p-10 flex flex-col justify-between border-b sm:border-b-0 sm:border-r border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/50 dark:bg-[#111111]/50"
-            >
-              <span className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                Verifikasi Talenta
-              </span>
-              <div className="font-mono text-xl xl:text-2xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white whitespace-nowrap my-6">
-                PRO &amp; VIP
-              </div>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Rekam jejak terukur
-              </span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: EASE_OUT }}
-              className="p-8 sm:p-10 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] flex flex-col justify-between gap-6"
-            >
-              <div className="text-lg sm:text-xl font-medium tracking-[-0.025em] leading-snug">
-                Cari proyek sebagai freelancer?
-              </div>
-
-              <button
-                type="button"
-                onClick={onOpenProJob}
-                className="min-h-[44px] w-full pt-4 border-t border-white/20 dark:border-black/15 flex items-center justify-between font-mono text-xs font-medium hover:opacity-80 transition-opacity"
-              >
-                <span>ProJob</span>
-                <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-              </button>
-            </motion.div>
+              Lihat harga
+            </button>
           </div>
+        </motion.div>
+      </div>
+
+      {/* Interactive 3-Tab Orb Stage */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7, delay: 0.2, ease: EASE_OUT }}
+        className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] overflow-hidden mb-14"
+      >
+        <div role="tablist" aria-label="Mode Platform Prolab" className="grid grid-cols-3 border-b border-[var(--line)]">
+          {ORB_MODES.map((mode) => {
+            const selected = activeOrbIndex === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveOrbIndex(mode.id)}
+                className={`py-3.5 px-3 border-r last:border-r-0 border-[var(--line)] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors ${
+                  selected
+                    ? 'text-[var(--ink)] bg-[var(--bg)]'
+                    : 'text-[var(--mute)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-[7px] h-[7px] rounded-full transition-colors ${
+                    selected ? 'bg-[#ff6a3d]' : 'bg-[var(--line)]'
+                  }`}
+                />
+                <span>{mode.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex justify-center items-center gap-4 sm:gap-7 px-6 pt-12 pb-7 min-h-[260px] sm:min-h-[300px] overflow-hidden">
+          {ORB_MODES.map((mode) => {
+            const isOn = activeOrbIndex === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                aria-label={`Pilih mode ${mode.label}`}
+                onClick={() => setActiveOrbIndex(mode.id)}
+                className={`prolab-orb ${mode.orbClass} ${
+                  isOn
+                    ? 'prolab-orb-on w-[130px] h-[130px] sm:w-[170px] sm:h-[170px]'
+                    : 'w-[70px] h-[70px] sm:w-[120px] sm:h-[120px] opacity-55 hover:opacity-80'
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        <div className="text-center px-6 pb-9">
+          <h3 className="font-medium text-[15px] text-[var(--ink)]">{activeMode.title}</h3>
+          <p className="text-[var(--mute)] text-[13px] mt-1 mx-auto max-w-[380px]">
+            {activeMode.desc}
+          </p>
+        </div>
+      </motion.div>
+
+      {/* 4-Column Trust Metrics Bar */}
+      <div className="grid grid-cols-2 md:grid-cols-4 border-t border-b border-[var(--line)]">
+        <div className="py-[26px] px-[22px] border-r border-b md:border-b-0 border-[var(--line)]">
+          <AnimatedTrustNumber target={20} prefix="Rp " suffix="K+" fallback="Rp 20K+" />
+          <span className="text-[var(--mute)] text-[13px]">Mulai tarif per jam</span>
+        </div>
+        <div className="py-[26px] px-[22px] md:border-r border-b md:border-b-0 border-[var(--line)]">
+          <AnimatedTrustNumber target={500} prefix="Rp " suffix="K" fallback="Rp 500K" />
+          <span className="text-[var(--mute)] text-[13px]">Batas tarif per jam</span>
+        </div>
+        <div className="py-[26px] px-[22px] border-r border-[var(--line)]">
+          <AnimatedTrustNumber target={0.75} decimals={2} suffix="%" fallback="0,75%" />
+          <span className="text-[var(--mute)] text-[13px]">Fee escrow terendah</span>
+        </div>
+        <div className="py-[26px] px-[22px]">
+          <AnimatedTrustNumber target={100} suffix="%" fallback="100%" />
+          <span className="text-[var(--mute)] text-[13px]">Hak milik kode</span>
         </div>
       </div>
     </section>
   );
 };
 
+/* ============================================================================
+ * 2. FEATURES GRID (#fitur / #features)
+ * ============================================================================ */
+
 export const FeaturesGridSection: React.FC = () => {
   const features = [
     {
-      num: '01',
       icon: Users,
-      title: 'Rekrut Multi-Role atau 1 Orang',
-      desc: 'Susun kebutuhan Frontend, Backend, Fullstack, UI/UX, Marketing, role kustom, atau cukup rekrut 1 spesialis.',
+      title: 'Rekrut multi-role, 1 orang atau tim',
+      desc: 'Susun kebutuhan Frontend, Backend, Fullstack, UI/UX, Marketing, atau custom dalam satu proyek.',
     },
     {
-      num: '02',
-      icon: Sliders,
-      title: 'Kontrol Tarif & Batas Gaji Bid',
-      desc: 'Tentukan tarif tiap role mulai Rp 20.000/jam dan pasang batas maksimal bid antara >Rp 30.000 hingga Rp 500.000/jam.',
+      icon: DollarSign,
+      title: 'Kontrol tarif dan batas gaji bid',
+      desc: 'Tentukan tarif per jam mulai Rp 20.000 dan batas maksimal bid sampai Rp 500.000 per jam.',
     },
     {
-      num: '03',
-      icon: Layers,
-      title: 'Open Bidding & Rekrut Langsung',
-      desc: 'Buka tender untuk menerima proposal terbaik atau kirim undangan langsung ke freelancer yang mengaktifkan mode freelance.',
+      icon: ArrowUpRight,
+      title: 'Open bidding dan rekrut langsung',
+      desc: 'Buka tender untuk menerima proposal, atau undang freelancer yang sudah Anda pilih.',
     },
     {
-      num: '04',
-      icon: Wallet,
-      title: 'Escrow atau Pembayaran Manual',
-      desc: 'Gunakan Rekening Bersama (Escrow) untuk proteksi milestone, atau pilih pembayaran Manual 0% fee atas kesepakatan bersama.',
+      icon: CreditCard,
+      title: 'Escrow dan pembayaran manual',
+      desc: 'Dana ditahan di Rekening Bersama, atau bayar manual tanpa fee escrow.',
     },
     {
-      num: '05',
       icon: Award,
-      title: 'Badge Verified, PRO & VIP',
-      desc: 'Nilai kualitas talenta secara instan dari riwayat proyek selesai, rating klien, serta lencana PRO (>100 Jt) dan VIP (>1 M).',
+      title: 'Badge Verified, PRO, dan VIP',
+      desc: 'Tandai kualitas talenta dan proyek dengan lencana yang jelas.',
     },
     {
-      num: '06',
       icon: ShieldCheck,
-      title: 'Moderasi Keamanan Otomatis',
-      desc: 'Setiap proyek dipindai otomatis terhadap konten perjudian dan pornografi agar ekosistem tetap profesional dan legal.',
+      title: 'Moderasi keamanan otomatis',
+      desc: 'Setiap proyek dan pembayaran diperiksa agar transaksi tetap bersih.',
     },
   ];
 
@@ -249,87 +301,57 @@ export const FeaturesGridSection: React.FC = () => {
     <section
       id="features"
       aria-labelledby="features-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20"
     >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9"
+      >
+        <h2
+          id="features-heading"
+          className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
         >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
+          Dirancang untuk eksekusi proyek yang terukur
+        </h2>
+        <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+          Semua alat untuk menyusun anggaran, merekrut talenta, dan mengamankan dana dalam satu dashboard.
+        </p>
+      </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
-        >
-          <div className="lg:col-span-7 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-            <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-              01 / Features
-            </p>
-            <h2
-              id="features-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {features.map((feat, idx) => {
+          const Icon = feat.icon;
+          return (
+            <motion.article
+              key={feat.title}
+              onMouseMove={handleSpotlightMove}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, delay: (idx % 3) * 0.06, ease: EASE_OUT }}
+              className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 flex flex-col gap-2.5 min-h-[190px]"
             >
-              Dirancang untuk Eksekusi Proyek yang Terukur
-            </h2>
-          </div>
-
-          <div className="lg:col-span-5 p-8 sm:p-12 flex items-center bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              Semua alat untuk menyusun anggaran, merekrut talenta aktif, mengawasi milestone, dan mengamankan dana dalam satu dashboard.
-            </p>
-          </div>
-        </motion.div>
-
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
-          {features.map((feat, idx) => {
-            const Icon = feat.icon;
-            return (
-              <motion.article
-                key={feat.num}
-                initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: false, amount: 0.18 }}
-                transition={{ duration: 0.48, delay: (idx % 3) * 0.06, ease: EASE_OUT }}
-                className={`p-8 sm:p-10 flex flex-col justify-between gap-6 hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors border-[#E5E5E3] dark:border-white/[0.12] ${
-                  idx % 2 === 0 ? 'md:border-r' : 'md:border-r-0'
-                } ${idx < 4 ? 'md:border-b' : 'md:border-b-0'} ${
-                  idx % 3 !== 2 ? 'lg:border-r' : 'lg:border-r-0'
-                } ${idx < 3 ? 'lg:border-b' : 'lg:border-b-0'}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                    {feat.num}
-                  </span>
-                  <Icon aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white" />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-white mb-2.5">
-                    {feat.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                    {feat.desc}
-                  </p>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+              <div className="w-[38px] h-[38px] rounded-[12px] bg-[var(--soft)] grid place-items-center mb-auto">
+                <Icon aria-hidden="true" className="w-[18px] h-[18px] text-[var(--ink)] stroke-[1.6]" />
+              </div>
+              <h3 className="font-medium text-[16px] tracking-[-0.01em] text-[var(--ink)]">
+                {feat.title}
+              </h3>
+              <p className="text-[var(--mute)] text-[14px]">{feat.desc}</p>
+            </motion.article>
+          );
+        })}
       </div>
     </section>
   );
 };
+
+/* ============================================================================
+ * 3. 4-STEP WORKFLOW (#alur / #workflow)
+ * ============================================================================ */
 
 interface WorkflowSectionProps {
   onOpenCreateProject: () => void;
@@ -338,24 +360,24 @@ interface WorkflowSectionProps {
 export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenCreateProject }) => {
   const steps = [
     {
-      num: '01',
-      title: 'Masuk & Buat Proyek',
-      desc: 'Masuk cepat dengan akun Google, tulis nama proyek, ruang lingkup, serta durasi pengerjaan di dashboard.',
+      num: '1',
+      title: 'Masuk dan buat proyek',
+      desc: 'Masuk dengan Google, isi judul, deskripsi, dan anggaran.',
     },
     {
-      num: '02',
-      title: 'Susun Role & Tarif',
-      desc: 'Tambahkan role yang dibutuhkan beserta biaya per jam (min. Rp 20K) dan batas maks. bid (>30K sampai 500K/jam).',
+      num: '2',
+      title: 'Susun role dan tarif',
+      desc: 'Tambahkan role, jumlah orang, dan tarif per jam.',
     },
     {
-      num: '03',
-      title: 'Buka Bid atau Rekrut',
-      desc: 'Tunggu proposal masuk dari freelancer ProJob atau kirim undangan rekrut langsung untuk mulai lebih cepat.',
+      num: '3',
+      title: 'Buka bid atau rekrut',
+      desc: 'Tunggu proposal masuk atau undang freelancer langsung.',
     },
     {
-      num: '04',
-      title: 'Serah Terima & Rating',
-      desc: 'Setujui hasil kerja, cairkan dana sesuai metode pilihan, dan berikan rating permanen pada profil talenta.',
+      num: '4',
+      title: 'Serah terima dan rating',
+      desc: 'Setujui hasil kerja, cairkan dana, lalu beri rating.',
     },
   ];
 
@@ -363,750 +385,1063 @@ export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenCreatePr
     <section
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20"
     >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9"
+      >
+        <h2
+          id="workflow-heading"
+          className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
         >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-
-        <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="p-8 sm:p-12 border-b border-[#E5E5E3] dark:border-white/[0.12] flex flex-wrap items-end justify-between gap-6"
-        >
-          <div>
-            <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-              02 / Workflow
-            </p>
-            <h2
-              id="workflow-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-            >
-              Empat Langkah dari Brief ke Produksi
-            </h2>
-          </div>
-
+          Empat langkah dari brief ke produksi
+        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-[var(--mute)] max-w-[340px] text-[15px]">
+            Dari proyek pertama sampai serah terima, semuanya terlacak di satu tempat.
+          </p>
           <button
             type="button"
             onClick={onOpenCreateProject}
-            className="min-h-[42px] px-5 py-2 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-medium bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] hover:opacity-85 transition-opacity shrink-0"
           >
-            <span>Mulai Sekarang</span>
-            <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+            Mulai sekarang
           </button>
-        </motion.div>
-
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
-          {steps.map((step, idx) => (
-            <motion.div
-              key={step.num}
-              initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE_OUT }}
-              className={`p-8 space-y-4 border-[#E5E5E3] dark:border-white/[0.12] ${
-                idx % 2 === 0 ? 'md:border-r' : 'md:border-r-0'
-              } ${idx < 2 ? 'md:border-b lg:border-b-0' : ''} ${
-                idx < 3 ? 'lg:border-r' : 'lg:border-r-0'
-              }`}
-            >
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                {step.num}
-              </div>
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                {step.title}
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                {step.desc}
-              </p>
-            </motion.div>
-          ))}
         </div>
+      </motion.div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {steps.map((step, idx) => (
+          <motion.div
+            key={step.num}
+            onMouseMove={handleSpotlightMove}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE_OUT }}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 min-h-[200px] flex flex-col gap-2"
+          >
+            <em className="not-italic w-[30px] h-[30px] rounded-full bg-[var(--ink)] text-[var(--bg)] grid place-items-center text-[13px] font-medium mb-auto">
+              {step.num}
+            </em>
+            <h3 className="font-medium text-[16px] text-[var(--ink)]">{step.title}</h3>
+            <p className="text-[var(--mute)] text-[14px]">{step.desc}</p>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
 };
 
+/* ============================================================================
+ * 4. USE CASES + TEAM BUILDER + JOURNEY TIMELINE + MILESTONE + LIVE BIDDING
+ * ============================================================================ */
+
+const TEAM_ROLES = [
+  { id: 0, label: 'Frontend', min: 60, max: 150, color: '#8fa5ff' },
+  { id: 1, label: 'Backend', min: 70, max: 160, color: '#f2b6ff' },
+  { id: 2, label: 'Fullstack', min: 80, max: 180, color: '#ffd9a0' },
+  { id: 3, label: 'UI/UX', min: 50, max: 130, color: '#ff9a5c' },
+  { id: 4, label: 'Marketing', min: 40, max: 110, color: '#a5e3c8' },
+  { id: 5, label: 'Mobile', min: 70, max: 170, color: '#ff8fb1' },
+  { id: 6, label: 'DevOps', min: 80, max: 180, color: '#9ad0ff' },
+  { id: 7, label: 'QA', min: 40, max: 100, color: '#d7c4ff' },
+];
+
+const SAMPLE_LIVE_BIDS = [
+  { name: 'Raka Pratama', role: 'Frontend', rate: 120, color: '#8fa5ff' },
+  { name: 'Sinta Dewi', role: 'UI/UX', rate: 95, color: '#ff9a5c' },
+  { name: 'Andi Wijaya', role: 'Backend', rate: 140, color: '#f2b6ff' },
+  { name: 'Maya Putri', role: 'Fullstack', rate: 150, color: '#ffd9a0' },
+  { name: 'Bimo Santoso', role: 'DevOps', rate: 135, color: '#a5e3c8' },
+  { name: 'Laras Ayu', role: 'QA', rate: 85, color: '#ff8fb1' },
+];
+
+const JOURNEY_STEPS = [
+  {
+    time: 'Hari 1',
+    title: 'Tulis brief dan susun role',
+    desc: 'Isi judul, anggaran, role, dan batas tarif per jam.',
+  },
+  {
+    time: 'Hari 2',
+    title: 'Bid mulai masuk',
+    desc: 'Bandingkan tarif, rating, dan badge pelamar dalam satu daftar.',
+  },
+  {
+    time: 'Hari 3',
+    title: 'Deposit ke Rekening Bersama',
+    desc: 'Dana ditahan aman sampai tahap pertama disetujui.',
+  },
+  {
+    time: 'Minggu 2',
+    title: 'Milestone pertama selesai',
+    desc: 'Periksa hasilnya, setujui, lalu dana tahap itu cair.',
+  },
+  {
+    time: 'Rilis',
+    title: 'Serah terima dan rating',
+    desc: 'Source code jadi milik Anda, dan kedua pihak saling memberi rating.',
+  },
+];
+
+function useTweenNumber(target: number) {
+  const [val, setVal] = useState(target);
+  const currentRef = useRef(target);
+
+  useEffect(() => {
+    const startVal = currentRef.current;
+    if (startVal === target) return;
+    let t0: number | null = null;
+    let raf = 0;
+
+    const tick = (ts: number) => {
+      t0 = t0 ?? ts;
+      const p = Math.min((ts - t0) / 420, 1);
+      const next = Math.round(startVal + (target - startVal) * p);
+      currentRef.current = next;
+      setVal(next);
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
+  return val;
+}
+
 export const UseCasesSection: React.FC = () => {
-  const segments = [
+  // Interactive Team Builder State
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([0, 3]);
+  const selectedRoles = TEAM_ROLES.filter((r) => selectedRoleIds.includes(r.id));
+  const rawMin = selectedRoles.reduce((sum, r) => sum + r.min, 0) * 160_000;
+  const rawMax = selectedRoles.reduce((sum, r) => sum + r.max, 0) * 160_000;
+  const displayMin = useTweenNumber(rawMin);
+  const displayMax = useTweenNumber(rawMax);
+
+  const toggleRole = (id: number) => {
+    setSelectedRoleIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  // Scroll-linked Vertical Timeline
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+  const [timelineProgress, setTimelineProgress] = useState(0);
+  const [activeTimelineSteps, setActiveTimelineSteps] = useState<number>(0);
+
+  useEffect(() => {
+    const updateScrollTimeline = () => {
+      const el = timelineRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (window.innerHeight * 0.62 - rect.top) / rect.height));
+      setTimelineProgress(pct);
+      setActiveTimelineSteps(Math.ceil(pct * JOURNEY_STEPS.length));
+    };
+    updateScrollTimeline();
+    window.addEventListener('scroll', updateScrollTimeline, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollTimeline);
+  }, []);
+
+  // Live Bidding Feed
+  const [bidIndex, setBidIndex] = useState(3);
+  const [feedBids, setFeedBids] = useState(() =>
+    [SAMPLE_LIVE_BIDS[2], SAMPLE_LIVE_BIDS[1], SAMPLE_LIVE_BIDS[0]].map((b, i) => ({
+      ...b,
+      uid: `init-${i}`,
+    }))
+  );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setBidIndex((prev) => {
+        const nextIdx = prev + 1;
+        const item = SAMPLE_LIVE_BIDS[prev % SAMPLE_LIVE_BIDS.length];
+        setFeedBids((curr) => [{ ...item, uid: `bid-${nextIdx}-${Date.now()}` }, ...curr].slice(0, 4));
+        return nextIdx;
+      });
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const scales = [
     {
-      label: 'Mahasiswa & Indie',
-      headline: 'Validasi MVP Cepat',
-      desc: 'Mulai gratis hingga 2 proyek per bulan. Cocok untuk tugas akhir, riset produk, dan prototipe awal.',
-      roles: 'UI/UX · Frontend · 1 Spesialis',
+      title: 'Validasi MVP cepat',
+      desc: 'Mulai dengan 2 orang per bulan. Cocok untuk tugas kecil, atau produk yang baru lahir.',
     },
     {
-      label: 'UMKM & Bisnis',
-      headline: 'Digitalisasi Operasional',
-      desc: 'Bangun web company profile, kasir POS, atau otomasi inventori tanpa biaya rekrutmen penuh waktu.',
-      roles: 'Fullstack · Marketing · Integrasi API',
+      title: 'Digitalisasi operasional',
+      desc: 'Bangun sistem internal tanpa merekrut tim tetap. Bayar sesuai kebutuhan.',
     },
     {
-      label: 'Startup Teknologi',
-      headline: 'Skalakan Tim Produk',
-      desc: 'Kelola hingga 15 proyek aktif per bulan dengan fee Escrow 1,5% dan pencairan prioritas.',
-      roles: 'Mobile · Backend · AI Integration',
-    },
-    {
-      label: 'Agensi & Korporasi',
-      headline: 'Eksekusi Tanpa Batas',
-      desc: 'Kuota proyek tanpa batas, kontrak pembayaran fleksibel, akses multi-tim, dan fee Escrow 0,75% flat.',
-      roles: 'Dedicated Squad · Multi-Role',
+      title: 'Skalakan tim produk',
+      desc: 'Tambah anggota dengan fee escrow 1,5% atau 0,75% untuk skala besar.',
     },
   ];
 
   return (
-    <section
-      id="use-cases"
-      aria-labelledby="usecases-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-    >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-
+    <>
+      {/* Use Cases */}
+      <section id="use-cases" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
         <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9"
         >
-          <div className="lg:col-span-7 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-            <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-              04 / Use Cases
-            </p>
-            <h2
-              id="usecases-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-            >
-              Fleksibel untuk Setiap Skala Tim
-            </h2>
-          </div>
-
-          <div className="lg:col-span-5 p-8 sm:p-12 flex items-center bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              Dari proyek perdana hingga puluhan pengembangan paralel oleh perusahaan dan agensi digital.
-            </p>
-          </div>
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Fleksibel untuk setiap skala tim
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Dari startup tahap awal sampai agensi digital, atur proyek sesuai kapasitas Anda.
+          </p>
         </motion.div>
 
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
-          {segments.map((seg, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {scales.map((item, idx) => (
             <motion.article
-              key={seg.label}
-              initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE_OUT }}
-              className={`p-8 flex flex-col justify-between gap-8 border-[#E5E5E3] dark:border-white/[0.12] ${
-                idx % 2 === 0 ? 'md:border-r' : 'md:border-r-0'
-              } ${idx < 2 ? 'md:border-b lg:border-b-0' : ''} ${
-                idx < 3 ? 'lg:border-r' : 'lg:border-r-0'
-              }`}
+              key={item.title}
+              onMouseMove={handleSpotlightMove}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE_OUT }}
+              className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 flex flex-col justify-end gap-2.5 min-h-[190px]"
             >
-              <div className="space-y-3">
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                  {seg.label}
-                </div>
-                <h3 className="text-lg font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-white">
-                  {seg.headline}
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                  {seg.desc}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.1] font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-                {seg.roles}
-              </div>
+              <h3 className="font-medium text-[16px] text-[var(--ink)]">{item.title}</h3>
+              <p className="text-[var(--mute)] text-[14px]">{item.desc}</p>
             </motion.article>
           ))}
         </div>
-      </div>
-    </section>
-  );
-};
+      </section>
 
-export const SecurityGovernanceSection: React.FC = () => {
-  return (
-    <section
-      id="security"
-      aria-labelledby="security-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-    >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
+      {/* Interactive Team Builder */}
+      <section id="tim" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9"
         >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Rakit tim impian dalam sekali klik
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Pilih role yang Anda butuhkan dan lihat perkiraan biaya bulanannya. Tarif di sini ilustrasi, dengan asumsi 160 jam kerja per bulan.
+          </p>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E3] dark:divide-white/[0.12]">
-          <motion.div
-            initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: false, amount: 0.25 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
-            className="lg:col-span-5 p-8 sm:p-12 bg-[#F7F7F5]/50 dark:bg-[#111111]/50 flex flex-col justify-between gap-8"
-          >
+        <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-3">
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-8">
+            <h3 className="font-medium text-[16px] text-[var(--ink)]">Role yang dibutuhkan</h3>
+            <div className="flex flex-wrap gap-2 mt-5" role="group" aria-label="Pilih role tim">
+              {TEAM_ROLES.map((role) => {
+                const active = selectedRoleIds.includes(role.id);
+                return (
+                  <button
+                    key={role.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleRole(role.id)}
+                    className={`rounded-full px-4 py-[9px] text-[14px] font-medium border transition-all hover:-translate-y-0.5 ${
+                      active
+                        ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]'
+                        : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]'
+                    }`}
+                  >
+                    {role.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bg-[var(--ink)] text-[var(--bg)] rounded-[24px] p-8 flex flex-col justify-between gap-6 min-h-[280px]">
+            <div className="flex items-center pl-2.5 min-h-[48px]">
+              {selectedRoles.length > 0 ? (
+                selectedRoles.map((role) => (
+                  <span
+                    key={role.id}
+                    title={role.label}
+                    style={{ background: role.color }}
+                    className="prolab-pop w-[46px] h-[46px] rounded-full border-[3px] border-[var(--ink)] -ml-2.5 grid place-items-center text-[14px] font-medium text-[#0c0c0c]"
+                  >
+                    {role.label[0]}
+                  </span>
+                ))
+              ) : (
+                <span className="text-[13px] opacity-65">Pilih minimal satu role</span>
+              )}
+            </div>
+
             <div>
-              <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                05 / Governance &amp; Security
-              </p>
-              <h2
-                id="security-heading"
-                className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1] mb-4"
-              >
-                Transaksi Terverifikasi, Ekosistem Bersih
-              </h2>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Sistem finansial transparan dan moderasi ketat menjaga keamanan dana serta kualitas proyek di Prolab.
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-[#E5E5E3] dark:border-white/[0.12] space-y-2 font-mono text-xs text-neutral-500 dark:text-neutral-400">
-              <div className="flex items-center justify-between">
-                <span>Deposit Otomatis</span>
-                <span className="text-[#0A0A0A] dark:text-white font-medium">24/7 Instan</span>
+              <span className="text-[13px] opacity-70 block">Tim {selectedRoles.length} role</span>
+              <div className="text-[clamp(24px,3.2vw,34px)] tracking-[-0.03em] leading-[1.15] my-1 tabular-nums">
+                {formatRupiah(displayMin)} sampai {formatRupiah(displayMax)}
               </div>
-              <div className="flex items-center justify-between">
-                <span>Penarikan Manual Admin</span>
-                <span className="text-[#0A0A0A] dark:text-white font-medium">06:00 - 23:00 WIB</span>
+              <span className="text-[13px] opacity-70">perkiraan per bulan</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Scroll-Linked Vertical Timeline */}
+      <section id="perjalanan" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-10 items-start">
+          <div>
+            <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+              Satu proyek, dari brief sampai rilis
+            </h2>
+            <p className="text-[var(--mute)] mt-3 text-[15px]">
+              Contoh alur yang bisa Anda ikuti. Garis di samping terisi seiring Anda menggulir.
+            </p>
+          </div>
+
+          <div ref={timelineRef} className="relative pl-11">
+            <div
+              aria-hidden="true"
+              className="absolute left-[14px] top-1.5 bottom-1.5 w-[2px] bg-[var(--line)]"
+            />
+            <div
+              aria-hidden="true"
+              style={{ height: `${timelineProgress * 100}%` }}
+              className="absolute left-[14px] top-1.5 w-[2px] bg-gradient-to-b from-[#8fa5ff] to-[#ff6a3d]"
+            />
+
+            {JOURNEY_STEPS.map((step, idx) => {
+              const isLit = idx < activeTimelineSteps;
+              return (
+                <div key={step.time} className="relative pb-9 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[37px] top-1.5 w-4 h-4 rounded-full border-2 transition-all duration-500 ${
+                      isLit
+                        ? 'border-[#ff6a3d] bg-[#ff6a3d] shadow-[0_0_0_6px_rgba(255,106,61,0.18)]'
+                        : 'border-[var(--line)] bg-[var(--bg)]'
+                    }`}
+                  />
+                  <small className="text-[#ff6a3d] font-medium text-[13px]">{step.time}</small>
+                  <h3 className="font-medium text-[18px] tracking-[-0.02em] text-[var(--ink)] mt-0.5 mb-1">
+                    {step.title}
+                  </h3>
+                  <p className="text-[var(--mute)] text-[14.5px] max-w-[420px]">{step.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Milestone Breakdown 30 / 40 / 30 */}
+      <section id="milestone" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Dana cair per tahap, bukan sekaligus
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Contoh ilustrasi proyek Rp 30.000.000 dengan tiga termin. Anda hanya melepas dana saat hasil kerja disetujui.
+          </p>
+        </div>
+
+        <div className="flex flex-col md:flex-row gap-1.5 mt-2 mb-5">
+          <div className="md:flex-[30] prolab-ms-1 rounded-[14px] p-4 text-white min-h-[96px] flex flex-col justify-end text-[13px]">
+            <b className="font-medium text-[22px] tracking-[-0.03em]">30%</b>
+            DP saat proyek dimulai
+          </div>
+          <div className="md:flex-[40] prolab-ms-2 rounded-[14px] p-4 text-white min-h-[96px] flex flex-col justify-end text-[13px]">
+            <b className="font-medium text-[22px] tracking-[-0.03em]">40%</b>
+            Milestone tengah disetujui
+          </div>
+          <div className="md:flex-[30] prolab-ms-3 rounded-[14px] p-4 text-white min-h-[96px] flex flex-col justify-end text-[13px]">
+            <b className="font-medium text-[22px] tracking-[-0.03em]">30%</b>
+            Serah terima akhir
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6"
+          >
+            <h3 className="font-medium text-[16px] text-[var(--ink)] tabular-nums">Rp 9.000.000</h3>
+            <p className="text-[var(--mute)] text-[14px] mt-1">
+              Ditahan di Rekening Bersama begitu tim siap bekerja.
+            </p>
+          </div>
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6"
+          >
+            <h3 className="font-medium text-[16px] text-[var(--ink)] tabular-nums">Rp 12.000.000</h3>
+            <p className="text-[var(--mute)] text-[14px] mt-1">
+              Dicairkan setelah deliverable tengah Anda setujui.
+            </p>
+          </div>
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6"
+          >
+            <h3 className="font-medium text-[16px] text-[var(--ink)] tabular-nums">Rp 9.000.000</h3>
+            <p className="text-[var(--mute)] text-[14px] mt-1">
+              Dicairkan setelah serah terima, source code, dan rating.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Live Animated Bid Feed */}
+      <section id="bid" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Lihat penawaran masuk secara langsung
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Setiap bid dicek terhadap batas tarif yang Anda tetapkan, jadi anggaran tidak melebar.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-3">
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 flex flex-col gap-3.5 min-h-[380px]">
+            <div className="flex justify-between items-center text-[13px] text-[var(--mute)]">
+              <span className="inline-flex items-center">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-2 rounded-full bg-[#22c55e] mr-2 animate-pulse"
+                />
+                Tender: Dashboard Logistik
+              </span>
+              <span>Batas Rp 150K / jam</span>
+            </div>
+
+            <div className="flex flex-col gap-2.5 overflow-hidden flex-1" data-bid-tick={bidIndex}>
+              {feedBids.map((bid) => (
+                <div
+                  key={bid.uid}
+                  className="prolab-pop flex items-center gap-3 bg-[var(--bg)] border border-[var(--line)] rounded-[16px] px-3.5 py-3"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ background: bid.color }}
+                    className="w-9 h-9 rounded-full shrink-0"
+                  />
+                  <div className="flex-1 text-[14px] leading-tight text-[var(--ink)]">
+                    <div>{bid.name}</div>
+                    <small className="block text-[var(--mute)] text-[12px] mt-0.5">
+                      {bid.role} - diterima dalam batas
+                    </small>
+                  </div>
+                  <b className="font-medium text-[14px] text-[var(--ink)] tabular-nums">
+                    Rp {bid.rate}K/jam
+                  </b>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-[12.5px] text-[var(--mute)] border-t border-[var(--line)] pt-3">
+              Simulasi tampilan. Bid di atas batas otomatis ditolak.
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            <div
+              onMouseMove={handleSpotlightMove}
+              className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 flex flex-col gap-2.5 min-h-[184px]"
+            >
+              <div className="w-[38px] h-[38px] rounded-[12px] bg-[var(--soft)] grid place-items-center mb-auto">
+                <Clock aria-hidden="true" className="w-[18px] h-[18px] text-[var(--ink)] stroke-[1.6]" />
               </div>
-            </div>
-          </motion.div>
-
-          <div className="lg:col-span-7 bg-white dark:bg-[#0A0A0A] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12]">
-            <div className="p-8 space-y-3 sm:border-r sm:border-b border-[#E5E5E3] dark:border-white/[0.12]">
-              <Clock aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white" />
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                Pencairan Terverifikasi Admin
+              <h3 className="font-medium text-[16px] text-[var(--ink)]">
+                Proposal dalam hitungan jam
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Deposit masuk otomatis setiap saat, sementara penarikan dana diverifikasi manual oleh admin setiap hari pukul 06:00 hingga 23:00 WIB.
+              <p className="text-[var(--mute)] text-[14px]">
+                Tender yang dibuka pagi hari biasanya sudah punya pelamar sebelum makan siang.
               </p>
             </div>
 
-            <div className="p-8 space-y-3 sm:border-b border-[#E5E5E3] dark:border-white/[0.12]">
-              <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white" />
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                Hak Milik Kode &amp; Mediasi
+            <div
+              onMouseMove={handleSpotlightMove}
+              className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 flex flex-col gap-2.5 min-h-[184px]"
+            >
+              <div className="w-[38px] h-[38px] rounded-[12px] bg-[var(--soft)] grid place-items-center mb-auto">
+                <BarChart3 aria-hidden="true" className="w-[18px] h-[18px] text-[var(--ink)] stroke-[1.6]" />
+              </div>
+              <h3 className="font-medium text-[16px] text-[var(--ink)]">
+                Bandingkan tanpa spreadsheet
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                100% hak milik source code berpindah ke pembuat proyek saat lunas. Sengketa Escrow dimediasi auditor teknis dalam 48 jam.
-              </p>
-            </div>
-
-            <div className="p-8 space-y-3 sm:border-r border-[#E5E5E3] dark:border-white/[0.12]">
-              <ShieldAlert aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white" />
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                Blokir Otomatis Konten Terlarang
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Proyek bermuatan perjudian atau pornografi diblokir otomatis, muncul peringatan keras, dan kuota bulan tersebut berkurang 1.
-              </p>
-            </div>
-
-            <div className="p-8 space-y-3">
-              <ShieldAlert aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white" />
-              <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                Blacklist Permanen Pelanggar Berulang
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Pelanggaran berulang di bulan berikutnya memicu notifikasi penghapusan akun dalam 3 hari dan blacklist email di seluruh role.
+              <p className="text-[var(--mute)] text-[14px]">
+                Tarif, rating, dan badge setiap pelamar tersusun dalam satu daftar.
               </p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
+
+/* ============================================================================
+ * 5. BADGE SEALS + 3D-TILT SECURITY CARDS (#security)
+ * ============================================================================ */
+
+function TiltSecurityCard({
+  icon: Icon,
+  title,
+  desc,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  desc: string;
+}) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(6px)`;
+  };
+
+  const handleLeave = () => {
+    if (cardRef.current) cardRef.current.style.transform = '';
+  };
+
+  return (
+    <div className="prolab-tw" onMouseMove={handleMove} onMouseLeave={handleLeave}>
+      <div
+        ref={cardRef}
+        className="prolab-tc bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-[26px] min-h-[220px] flex flex-col gap-2.5"
+      >
+        <div className="w-[38px] h-[38px] rounded-[12px] bg-[var(--soft)] grid place-items-center mb-auto">
+          <Icon className="w-[18px] h-[18px] text-[var(--ink)] stroke-[1.6]" />
+        </div>
+        <h3 className="font-medium text-[17px] text-[var(--ink)]">{title}</h3>
+        <p className="text-[var(--mute)] text-[14px]">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
+export const SecurityGovernanceSection: React.FC = () => {
+  return (
+    <>
+      {/* Quality Badges */}
+      <section id="badge" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Lencana yang menunjukkan kualitas
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Kenali talenta dan proyek yang sudah terverifikasi tanpa harus menebak.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 min-h-[190px] flex flex-col gap-2.5"
+          >
+            <div
+              style={{ background: 'linear-gradient(135deg,#6aa3ff,#2f5bff)' }}
+              className="w-[54px] h-[54px] rounded-full grid place-items-center text-white mb-auto"
+            >
+              <Check aria-hidden="true" className="w-6 h-6 stroke-[2.2]" />
+            </div>
+            <h3 className="font-medium text-[16px] text-[var(--ink)]">Verified</h3>
+            <p className="text-[var(--mute)] text-[14px]">
+              Identitas dan portofolio sudah diperiksa tim Prolab.
+            </p>
+          </div>
+
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 min-h-[190px] flex flex-col gap-2.5"
+          >
+            <div
+              style={{ background: 'linear-gradient(135deg,#ffb25c,#e5421a)' }}
+              className="w-[54px] h-[54px] rounded-full grid place-items-center text-white mb-auto"
+            >
+              <Award aria-hidden="true" className="w-6 h-6 stroke-[2]" />
+            </div>
+            <h3 className="font-medium text-[16px] text-[var(--ink)]">PRO</h3>
+            <p className="text-[var(--mute)] text-[14px]">
+              Untuk freelancer dengan rekam jejak proyek selesai di atas Rp 100 Juta.
+            </p>
+          </div>
+
+          <div
+            onMouseMove={handleSpotlightMove}
+            className="prolab-spotlight bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 min-h-[190px] flex flex-col gap-2.5"
+          >
+            <div
+              style={{ background: 'linear-gradient(135deg,#555,#0c0c0c)' }}
+              className="w-[54px] h-[54px] rounded-full grid place-items-center text-white mb-auto"
+            >
+              <ShieldCheck aria-hidden="true" className="w-6 h-6 stroke-[2]" />
+            </div>
+            <h3 className="font-medium text-[16px] text-[var(--ink)]">VIP</h3>
+            <p className="text-[var(--mute)] text-[14px]">
+              Akumulasi proyek terverifikasi di atas Rp 1 Miliar dengan prioritas tampil utama.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3D-Tilt Security Cards */}
+      <section
+        id="security"
+        aria-labelledby="security-heading"
+        className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2
+            id="security-heading"
+            className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
+          >
+            Keamanan berlapis di setiap transaksi
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Deposit berjalan otomatis 24/7, moderasi konten terlarang aktif sebelum proyek tayang.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <TiltSecurityCard
+            icon={CreditCard}
+            title="Pencairan terverifikasi admin"
+            desc="Deposit masuk otomatis 24/7, sementara penarikan dana diverifikasi manual admin pukul 06:00 - 23:00 WIB."
+          />
+          <TiltSecurityCard
+            icon={ShieldAlert}
+            title="Blokir otomatis konten terlarang"
+            desc="Proyek yang mengandung perjudian atau pornografi diblokir otomatis dan mengurangi 1 kuota proyek bulan tersebut."
+          />
+          <TiltSecurityCard
+            icon={Slash}
+            title="Blacklist pelanggar berulang"
+            desc="Pelanggaran berulang di bulan berikutnya memicu penghapusan akun dalam 3 hari dan blacklist email permanen."
+          />
+        </div>
+      </section>
+    </>
+  );
+};
+
+/* ============================================================================
+ * 6. CREATOR PRICING + ESCROW COST CALCULATOR + COMPARISON TABLE
+ * ============================================================================ */
 
 interface CreatorPricingSectionProps {
   onSelectCreatorPlan: (planId: SubscriptionPlanId) => void;
   onOpenProJob: () => void;
 }
 
+const CALC_PLANS = [
+  { name: 'Starter', feePct: 5.0, monthly: 0 },
+  { name: 'Pro', feePct: 2.5, monthly: 99_000 },
+  { name: 'Scale', feePct: 1.5, monthly: 299_000 },
+  { name: 'Unlimited', feePct: 0.75, monthly: 599_000 },
+];
+
 export const CreatorPricingSection: React.FC<CreatorPricingSectionProps> = ({
   onSelectCreatorPlan,
-  onOpenProJob,
 }) => {
+  const [showFullMatrix, setShowFullMatrix] = useState(false);
+  const [budgetMillions, setBudgetMillions] = useState(40);
+
+  const budgetIdr = budgetMillions * 1_000_000;
+  const calcTotals = CALC_PLANS.map((p) => (budgetIdr * p.feePct) / 100 + p.monthly);
+  const minCalcTotal = Math.min(...calcTotals);
+  const maxCalcTotal = Math.max(...calcTotals);
+
   return (
-    <section
-      id="pricing"
-      aria-labelledby="creator-pricing-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-    >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
+    <>
+      {/* Creator Pricing */}
+      <section
+        id="pricing"
+        aria-labelledby="creator-pricing-heading"
+        className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2
+            id="creator-pricing-heading"
+            className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
+          >
+            Paket pembuat proyek
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Pembayaran manual 0% di semua paket. Escrow dimulai dari 0,75%, tanpa biaya tersembunyi.
+          </p>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
-        >
-          <div className="lg:col-span-7 p-8 sm:p-12 lg:border-r border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-            <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-              06 / Pricing
-            </p>
-            <h2
-              id="creator-pricing-heading"
-              className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-            >
-              Paket Pembuat Proyek
-            </h2>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {SUBSCRIPTION_PLANS.map((plan) => {
+            const isHot = plan.id === 'starter_199k';
+            const shortName = plan.id === 'free' ? 'Starter' : plan.name;
+            const summaryPoints = [
+              plan.quotaLabel,
+              plan.id === 'free' ? 'Fee escrow 5,0%' : `Fee escrow ${plan.escrowFeeSummary.split(' ')[0]}`,
+              plan.boostCredits > 0 ? `${plan.boostCredits} kredit Project Boost` : 'Pembayaran manual 0%',
+              plan.contractCredits > 0
+                ? `${plan.contractCredits} Auto Generate Contract`
+                : plan.maxTeamAccounts >= 3
+                ? `Team hingga ${plan.maxTeamAccounts} akun`
+                : 'Profil dan badge standar',
+            ];
 
-          <div className="lg:col-span-5 p-8 sm:p-12 flex items-center bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              Pembayaran Manual 0% di semua paket. Escrow mulai 0,75% flat di paket Unlimited.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* 4-Column Pricing Cards */}
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12] border-b border-[#E5E5E3] dark:border-white/[0.12]">
-          {SUBSCRIPTION_PLANS.map((plan, idx) => {
-            const isHighlighted = plan.id === 'growth_329k';
             return (
-              <motion.article
+              <article
                 key={plan.id}
-                initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.48, delay: idx * 0.05, ease: EASE_OUT }}
-                className={`p-6 sm:p-8 flex flex-col justify-between gap-8 border-[#E5E5E3] dark:border-white/[0.12] ${
-                  idx % 2 === 0 ? 'md:border-r' : 'md:border-r-0'
-                } ${idx < 2 ? 'md:border-b lg:border-b-0' : ''} ${
-                  idx < 3 ? 'lg:border-r' : 'lg:border-r-0'
-                } ${
-                  isHighlighted
-                    ? 'bg-[#F7F7F5] dark:bg-[#141414]'
-                    : 'bg-white dark:bg-[#0A0A0A]'
+                onMouseMove={handleSpotlightMove}
+                className={`prolab-spotlight rounded-[20px] p-6 flex flex-col gap-3.5 border ${
+                  isHot
+                    ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]'
+                    : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)]'
                 }`}
               >
-                <div>
-                  <div className="font-mono text-xs font-semibold text-[#0A0A0A] dark:text-white mb-1">
-                    {plan.name}
-                  </div>
-                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-4">
-                    {plan.targetAudience}
-                  </div>
-
-                  <div className="flex items-baseline gap-1.5 mb-2">
-                    <span className="font-mono text-2xl sm:text-3xl font-medium tracking-[-0.04em] text-[#0A0A0A] dark:text-white tabular-nums">
-                      {plan.priceLabel}
-                    </span>
-                    <span className="font-mono text-[11px] text-neutral-400">
-                      {plan.priceMonthly > 0 ? '/ bulan' : '/ selamanya'}
-                    </span>
-                  </div>
-
-                  <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white pb-4 mb-4 border-b border-[#E5E5E3] dark:border-white/[0.12]">
-                    {plan.quotaLabel}
-                  </div>
-
-                  <div className="space-y-2 pb-4 mb-4 border-b border-[#E5E5E3] dark:border-white/[0.12] text-xs">
-                    <div>
-                      <span className="font-mono text-[10px] text-neutral-400 block">
-                        FEE ESCROW (REKBER)
-                      </span>
-                      <span className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                        {plan.escrowFeeSummary}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-mono text-[10px] text-neutral-400 block">
-                        PEMBAYARAN MANUAL
-                      </span>
-                      <span className="text-xs text-neutral-600 dark:text-neutral-300">
-                        {plan.manualPaymentLabel}
-                      </span>
-                    </div>
-                    <div className="pt-1.5 grid grid-cols-1 gap-1.5 border-t border-[#E5E5E3]/70 dark:border-white/[0.08]">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-neutral-400">BOOST</span>
-                        <span className="font-mono text-[11px] font-medium text-[#0A0A0A] dark:text-white">
-                          {plan.boostCredits > 0 ? `${plan.boostCredits} kredit` : '-'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-neutral-400">TEAM</span>
-                        <span className="font-mono text-[11px] font-medium text-[#0A0A0A] dark:text-white">
-                          {plan.maxTeamAccounts >= 3 ? `Maks ${plan.maxTeamAccounts} akun` : 'Solo'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-neutral-400">AUTO CONTRACT</span>
-                        <span className="font-mono text-[11px] font-medium text-[#0A0A0A] dark:text-white">
-                          {plan.contractCredits > 0 ? `${plan.contractCredits} kontrak` : '-'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 text-xs text-neutral-600 dark:text-neutral-300">
-                    {plan.features.map((feat) => (
-                      <div key={feat} className="flex items-start gap-2">
-                        <Check
-                          aria-hidden="true"
-                          className="w-3.5 h-3.5 text-[#0A0A0A] dark:text-white shrink-0 mt-0.5"
-                        />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-5 border-t border-[#E5E5E3] dark:border-white/[0.1]">
-                  <button
-                    type="button"
-                    onClick={() => onSelectCreatorPlan(plan.id)}
-                    className={`min-h-[44px] w-full px-4 py-2.5 font-mono text-xs font-medium transition-colors flex items-center justify-between ${
-                      plan.priceMonthly > 0
-                        ? 'bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A]'
-                        : 'border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A]'
+                {isHot && (
+                  <span className="self-start bg-[#ff6a3d] text-white rounded-full text-[11px] px-2.5 py-0.5 font-medium">
+                    Populer
+                  </span>
+                )}
+                <h3 className="font-medium text-[15px]">{shortName}</h3>
+                <div className="text-[32px] tracking-[-0.035em] leading-none tabular-nums">
+                  {plan.priceLabel}{' '}
+                  <small
+                    className={`text-[13px] tracking-normal ${
+                      isHot ? 'opacity-65' : 'text-[var(--mute)]'
                     }`}
                   >
-                    <span>{plan.priceMonthly === 0 ? 'Mulai Gratis' : 'Pilih Paket'}</span>
-                    <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-                  </button>
+                    {plan.priceMonthly > 0 ? '/ bulan' : '/ selamanya'}
+                  </small>
                 </div>
-              </motion.article>
+                <p
+                  className={`text-[13px] ${
+                    isHot ? 'opacity-70' : 'text-[var(--mute)]'
+                  }`}
+                >
+                  {plan.targetAudience}
+                </p>
+
+                <ul
+                  className={`space-y-2 text-[13.5px] flex-1 ${
+                    isHot ? 'opacity-75' : 'text-[var(--mute)]'
+                  }`}
+                >
+                  {summaryPoints.map((pt) => (
+                    <li key={pt} className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="w-[5px] h-[5px] rounded-full bg-current shrink-0"
+                      />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectCreatorPlan(plan.id)}
+                  className={`w-full rounded-full py-[10px] px-4 text-[14px] font-medium transition-opacity hover:opacity-85 ${
+                    isHot
+                      ? 'bg-[var(--bg)] text-[var(--ink)]'
+                      : plan.priceMonthly === 0
+                      ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)]'
+                      : 'bg-[var(--btn)] text-[var(--btnink)]'
+                  }`}
+                >
+                  {plan.priceMonthly === 0 ? 'Mulai gratis' : 'Pilih paket'}
+                </button>
+              </article>
             );
           })}
         </div>
 
-        {/* Comparison Matrix Table */}
-        <div className="overflow-x-auto bg-white dark:bg-[#0A0A0A] border-b border-[#E5E5E3] dark:border-white/[0.12]">
-          <table className="w-full min-w-[780px] text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/60 dark:bg-[#111111]">
-                <th className="py-4 px-6 font-mono text-xs font-medium text-neutral-500 w-[18%]">
-                  Aspek
-                </th>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <th
-                    key={plan.id}
-                    className="py-4 px-5 font-mono text-xs font-semibold text-[#0A0A0A] dark:text-white border-l border-[#E5E5E3] dark:border-white/[0.12] w-[20.5%]"
-                  >
-                    {plan.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12] text-xs">
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Harga Langganan
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] align-top"
-                  >
-                    <span className="font-mono font-semibold text-[#0A0A0A] dark:text-white">
-                      {plan.priceLabel}
-                    </span>{' '}
-                    <span className="text-neutral-500">
-                      {plan.priceMonthly > 0 ? '/ bulan' : '/ selamanya'}
-                    </span>
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Target Utama
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] text-neutral-600 dark:text-neutral-300 align-top"
-                  >
-                    {plan.targetAudience}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Kuota Proyek
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] font-mono text-[#0A0A0A] dark:text-white align-top"
-                  >
-                    {plan.quotaLabel}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Fee Escrow (Rekber)
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] align-top text-neutral-700 dark:text-neutral-300"
-                  >
-                    {plan.id === 'free' ? (
-                      <div className="space-y-1">
-                        <div>
-                          <strong className="font-mono text-[#0A0A0A] dark:text-white">5,0%</strong>{' '}
-                          Open Bidding
-                        </div>
-                        <div>
-                          <strong className="font-mono text-[#0A0A0A] dark:text-white">3,5%</strong>{' '}
-                          Rekrut Langsung
-                        </div>
-                      </div>
-                    ) : (
-                      <span className="font-mono font-medium text-[#0A0A0A] dark:text-white">
-                        {plan.escrowFeeSummary}
-                      </span>
-                    )}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Pembayaran Manual
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] text-neutral-600 dark:text-neutral-300 align-top"
-                  >
-                    {plan.manualPaymentLabel}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Project Boost
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] font-mono text-[#0A0A0A] dark:text-white align-top"
-                  >
-                    {plan.boostLabel}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Fitur Team
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] font-mono text-[#0A0A0A] dark:text-white align-top"
-                  >
-                    {plan.teamLabel}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Auto Generate Contract
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] font-mono text-[#0A0A0A] dark:text-white align-top"
-                  >
-                    {plan.contractLabel}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-medium text-[#0A0A0A] dark:text-white align-top">
-                  Benefit Utama
-                </td>
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <td
-                    key={plan.id}
-                    className="py-4 px-5 border-l border-[#E5E5E3] dark:border-white/[0.12] text-neutral-600 dark:text-neutral-300 align-top"
-                  >
-                    <ul className="space-y-2">
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-1.5 leading-relaxed">
-                          <span aria-hidden="true" className="text-[#0A0A0A] dark:text-white">
-                            •
-                          </span>
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Cross-Link Bar to ProJob */}
-        <div className="bg-[#F7F7F5]/60 dark:bg-[#111111]/60 p-6 sm:px-12 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="font-mono text-[11px] text-neutral-400">FREELANCER</div>
-            <div className="text-sm sm:text-base font-medium text-[#0A0A0A] dark:text-white mt-0.5">
-              Cari proyek dan paket khusus freelancer di ProJob.
-            </div>
-          </div>
-
+        {/* Toggleable Complete Feature Matrix */}
+        <div className="mt-5 flex justify-center">
           <button
             type="button"
-            onClick={onOpenProJob}
-            className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium transition-colors inline-flex items-center gap-2 shrink-0"
+            onClick={() => setShowFullMatrix((prev) => !prev)}
+            className="rounded-full px-5 py-2 text-[13px] font-medium bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] hover:opacity-85 transition-opacity"
           >
-            <span>ProJob</span>
-            <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
+            {showFullMatrix ? 'Tutup rincian paket' : 'Lihat perbandingan lengkap semua paket'}
           </button>
         </div>
-      </div>
-    </section>
+
+        {showFullMatrix && (
+          <div className="mt-5 bg-[var(--surface)] border border-[var(--line)] rounded-[24px] overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left border-collapse text-[13.5px]">
+              <thead>
+                <tr className="bg-[var(--soft)] border-b border-[var(--line)]">
+                  <th className="py-3.5 px-5 font-medium text-[var(--mute)]">Fitur</th>
+                  {SUBSCRIPTION_PLANS.map((plan) => (
+                    <th key={plan.id} className="py-3.5 px-5 font-medium text-[var(--ink)]">
+                      {plan.id === 'free' ? 'Starter' : plan.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line)]">
+                <tr>
+                  <td className="py-3.5 px-5 text-[var(--mute)]">Kuota Proyek</td>
+                  {SUBSCRIPTION_PLANS.map((p) => (
+                    <td key={p.id} className="py-3.5 px-5 font-medium text-[var(--ink)]">
+                      {p.quotaLabel}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 text-[var(--mute)]">Fee Escrow</td>
+                  {SUBSCRIPTION_PLANS.map((p) => (
+                    <td key={p.id} className="py-3.5 px-5 text-[var(--ink)]">
+                      {p.escrowFeeSummary}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 text-[var(--mute)]">Project Boost</td>
+                  {SUBSCRIPTION_PLANS.map((p) => (
+                    <td key={p.id} className="py-3.5 px-5 text-[var(--ink)]">
+                      {p.boostLabel}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 text-[var(--mute)]">Fitur Team</td>
+                  {SUBSCRIPTION_PLANS.map((p) => (
+                    <td key={p.id} className="py-3.5 px-5 text-[var(--ink)]">
+                      {p.teamLabel}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 text-[var(--mute)]">Auto Generate Contract</td>
+                  {SUBSCRIPTION_PLANS.map((p) => (
+                    <td key={p.id} className="py-3.5 px-5 text-[var(--ink)]">
+                      {p.contractLabel}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Interactive Escrow Cost Calculator */}
+      <section id="hitung" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Hitung biaya escrow proyek Anda
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Geser anggaran proyek dan lihat paket mana yang paling hemat, termasuk biaya langganannya.
+          </p>
+        </div>
+
+        <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[1fr_1.3fr] gap-8 sm:gap-10">
+          <div>
+            <span className="text-[13px] text-[var(--mute)]">Anggaran proyek</span>
+            <div className="text-[36px] sm:text-[44px] tracking-[-0.04em] leading-[1.1] my-2.5 text-[var(--ink)] tabular-nums">
+              {formatRupiah(budgetIdr)}
+            </div>
+            <input
+              type="range"
+              min={5}
+              max={300}
+              step={5}
+              value={budgetMillions}
+              onChange={(e) => setBudgetMillions(Number(e.target.value))}
+              aria-label="Anggaran proyek dalam juta rupiah"
+              className="prolab-range"
+            />
+            <p className="text-[13px] text-[var(--mute)] mt-2.5">
+              Total = fee escrow + harga paket bulanan.
+            </p>
+          </div>
+
+          <div>
+            {CALC_PLANS.map((plan, idx) => {
+              const total = calcTotals[idx];
+              const isBest = total === minCalcTotal;
+              const widthPct = Math.max(6, (total / maxCalcTotal) * 100);
+              return (
+                <div
+                  key={plan.name}
+                  className="grid grid-cols-[90px_1fr_auto] gap-3.5 items-center py-3 border-b last:border-b-0 border-[var(--line)] text-[14px]"
+                >
+                  <span className="text-[var(--ink)]">{plan.name}</span>
+                  <div className="h-2.5 rounded-full bg-[var(--soft)] overflow-hidden">
+                    <div
+                      style={{ width: `${widthPct}%` }}
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        isBest ? 'bg-[#ff6a3d]' : 'bg-[var(--mute)]'
+                      }`}
+                    />
+                  </div>
+                  <div className="text-right">
+                    <b className="font-medium text-[var(--ink)] tabular-nums">
+                      {formatRupiah(Math.round(total))}
+                    </b>
+                    {isBest && (
+                      <span className="text-[#ff6a3d] text-[12px] ml-1.5 font-normal">
+                        Termurah
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison Table */}
+      <section className="max-w-[1040px] mx-auto px-6 pt-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Prolab dibanding cara manual
+          </h2>
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Merekrut lewat grup chat memang cepat, tapi risikonya ada di pembayaran dan kontrak.
+          </p>
+        </div>
+
+        <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] overflow-hidden">
+          <div className="grid grid-cols-[1.4fr_1fr_1fr] bg-[var(--soft)] font-medium text-[14px] border-b border-[var(--line)]">
+            <span className="py-4 px-5">Kebutuhan</span>
+            <span className="py-4 px-5">Prolab</span>
+            <span className="py-4 px-5 text-[var(--mute)]">Cara manual</span>
+          </div>
+          {[
+            ['Dana aman', 'Rekening Bersama', 'Transfer langsung'],
+            ['Batas tarif', 'Diatur per role', 'Tawar-menawar'],
+            ['Kontrak', 'Dibuat otomatis', 'Susun sendiri'],
+            ['Rekrut banyak role', 'Satu proyek', 'Satu per satu'],
+            ['Sengketa', 'Dimediasi tim', 'Urus sendiri'],
+          ].map(([need, prolabVal, manualVal]) => (
+            <div
+              key={need}
+              className="grid grid-cols-[1.4fr_1fr_1fr] text-[14px] border-b last:border-b-0 border-[var(--line)]"
+            >
+              <span className="py-4 px-5 text-[var(--ink)]">{need}</span>
+              <span className="py-4 px-5 font-medium text-[var(--ink)]">{prolabVal}</span>
+              <span className="py-4 px-5 text-[var(--mute)]">{manualVal}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 };
 
-export const TestimonialsSection: React.FC = () => {
-  const stories = [
-    {
-      metric: '3 Hari Kickoff',
-      quote:
-        'Kami menyusun 3 role sekaligus untuk integrasi ERP gudang dan langsung mengunci tim lewat Escrow tanpa drama pembayaran.',
-      name: 'Bagas Prakoso',
-      role: 'CTO, PT Nusantara Logistik',
-    },
-    {
-      metric: 'Fee 1,5% Flat',
-      quote:
-        'Paket Scale memangkas biaya proyek rutin kami secara drastis. Fitur batas maksimal gaji bid bikin anggaran selalu sesuai rencana.',
-      name: 'Dina Larasati',
-      role: 'Product Lead, Karsa Fintech',
-    },
-    {
-      metric: '12 Proyek Selesai',
-      quote:
-        'Riwayat proyek dan lencana PRO/VIP memudahkan kami memilih engineer yang benar-benar terbukti mengeksekusi sistem produksi.',
-      name: 'Hendra Gunawan',
-      role: 'Founder, Studio Arah Digital',
-    },
-  ];
+/* ============================================================================
+ * 7. TESTIMONIALS + PROJOB PROMO BANNER (#freelancer)
+ * ============================================================================ */
 
+interface TestimonialsSectionProps {
+  onOpenProJob?: () => void;
+}
+
+export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ onOpenProJob }) => {
   return (
-    <section
-      id="stories"
-      aria-labelledby="stories-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-    >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-
-        <motion.div
-          initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="p-8 sm:p-12 border-b border-[#E5E5E3] dark:border-white/[0.12]"
-        >
-          <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-            07 / Client Stories
-          </p>
-          <h2
-            id="stories-heading"
-            className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-          >
-            Dipercaya Tim Produk di Indonesia
+    <>
+      <section className="max-w-[1040px] mx-auto px-6 pt-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-end mb-9">
+          <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]">
+            Dipercaya tim produk di Indonesia
           </h2>
-        </motion.div>
-
-        <div className="bg-white dark:bg-[#0A0A0A] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E3] dark:divide-white/[0.12]">
-          {stories.map((story, idx) => (
-            <motion.blockquote
-              key={story.name}
-              initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE_OUT }}
-              className="p-8 sm:p-10 flex flex-col justify-between gap-8"
-            >
-              <div className="space-y-4">
-                <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                  {story.metric}
-                </div>
-                <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                  &ldquo;{story.quote}&rdquo;
-                </p>
-              </div>
-
-              <footer className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.1]">
-                <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
-                  {story.name}
-                </div>
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
-                  {story.role}
-                </div>
-              </footer>
-            </motion.blockquote>
-          ))}
+          <p className="text-[var(--mute)] max-w-[420px] text-[15px]">
+            Cerita singkat dari tim yang sudah membangun bersama Prolab.
+          </p>
         </div>
-      </div>
-    </section>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <article className="bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-7 flex flex-col justify-between gap-6">
+            <p className="text-[18px] leading-[1.5] tracking-[-0.015em] text-[var(--ink)]">
+              Kami menyusun 3 role sekaligus untuk integrasi ERP gudang dan tarifnya transparan sejak awal, tanpa drama pembayaran.
+            </p>
+            <div className="flex items-center gap-3 text-[13px] text-[var(--mute)]">
+              <div className="prolab-o2 w-9 h-9 rounded-full shrink-0" />
+              <div>
+                <b className="block text-[var(--ink)] font-medium text-[14px]">Bagas Prakoso</b>
+                PT Nusantara Logistik
+              </div>
+            </div>
+          </article>
+
+          <article className="bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-7 flex flex-col justify-between gap-6">
+            <p className="text-[18px] leading-[1.5] tracking-[-0.015em] text-[var(--ink)]">
+              Paket Scale membuat proses rekrut lebih cepat dan hemat. Fee escrow 1,5% flat terasa adil untuk tim kecil.
+            </p>
+            <div className="flex items-center gap-3 text-[13px] text-[var(--mute)]">
+              <div className="prolab-o1 w-9 h-9 rounded-full shrink-0" />
+              <div>
+                <b className="block text-[var(--ink)] font-medium text-[14px]">Dina Larasati</b>
+                Product lead
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* ProJob Dark Promo Banner */}
+      <section id="freelancer" className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20">
+        <div
+          style={{ background: 'linear-gradient(160deg, #1a1a1a, #0c0c0c)' }}
+          className="text-white rounded-[28px] p-8 sm:p-14 grid grid-cols-1 md:grid-cols-2 gap-8 overflow-hidden relative min-h-[380px] items-center"
+        >
+          <div className="relative z-10">
+            <h2 className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-white">
+              Freelancer? Temukan tender berikutnya di ProJob.
+            </h2>
+            <p className="text-[#bdb9b1] mt-3.5 mb-6 max-w-[380px] text-[15px]">
+              Lamar proyek dengan tarif yang Anda tentukan, dan terima pembayaran lewat escrow.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenProJob}
+              className="inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[14px] font-medium bg-white text-[#0c0c0c] hover:opacity-90 active:scale-[0.97] transition-all"
+            >
+              Buka ProJob
+            </button>
+          </div>
+
+          <div className="prolab-flv-glow relative min-h-[240px] sm:min-h-[280px]">
+            <div
+              style={{ animation: 'prolab-float 6s ease-in-out infinite' }}
+              className="absolute top-[6%] left-[2%] bg-white/10 backdrop-blur-md border border-white/20 rounded-[16px] px-4 py-3.5 text-[14px]"
+            >
+              <b className="font-medium block">Dashboard Logistik</b>
+              <small className="block text-[#d2cec6] text-[12.5px]">Frontend, Rp 120K per jam</small>
+            </div>
+            <div
+              style={{ animation: 'prolab-float 6s ease-in-out -2s infinite' }}
+              className="absolute top-[40%] right-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-[16px] px-4 py-3.5 text-[14px]"
+            >
+              <b className="font-medium block">Aplikasi Kasir</b>
+              <small className="block text-[#d2cec6] text-[12.5px]">Mobile, Rp 140K per jam</small>
+            </div>
+            <div
+              style={{ animation: 'prolab-float 6s ease-in-out -4s infinite' }}
+              className="absolute bottom-[2%] left-[14%] bg-white/10 backdrop-blur-md border border-white/20 rounded-[16px] px-4 py-3.5 text-[14px]"
+            >
+              <b className="font-medium block">Redesain Landing</b>
+              <small className="block text-[#d2cec6] text-[12.5px]">UI/UX, Rp 95K per jam</small>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 };

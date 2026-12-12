@@ -1,25 +1,56 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   :root {
-    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+    --bg: #f7f5f2;
+    --surface: #ffffff;
+    --soft: #efece8;
+    --ink: #0c0c0c;
+    --mute: #6b6862;
+    --line: #e4e0da;
+    --btn: #0c0c0c;
+    --btnink: #ffffff;
+    --accent: #ff6a3d;
+  }
+
+  :root.dark,
+  :root[data-theme="dark"] {
+    --bg: #0e0e0d;
+    --surface: #171716;
+    --soft: #1f1f1d;
+    --ink: #f4f2ee;
+    --mute: #9a968f;
+    --line: #2a2927;
+    --btn: #f4f2ee;
+    --btnink: #0c0c0c;
+    --accent: #ff6a3d;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
   }
 
   body {
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-sans);
-    letter-spacing: -0.015em;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
   }
 
   code, pre, .font-mono {
@@ -50,9 +81,71 @@
   }
 
   :focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
+}
+
+/* Signature Prolab Orbs & Gradients */
+.prolab-orb {
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.prolab-o1 {
+  background: radial-gradient(circle at 30% 25%, #fff 0, #f2b6ff 22%, #8fa5ff 55%, #ff8fb1 100%);
+}
+
+.prolab-o2 {
+  background: radial-gradient(circle at 35% 30%, #ffd9a0 0, #ff7a3d 35%, #c4260f 75%, #7a1200 100%);
+}
+
+.prolab-o3 {
+  background: radial-gradient(circle at 35% 30%, #e9b79a 0, #8a4a3a 40%, #2b1713 80%, #120808 100%);
+}
+
+@keyframes prolab-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.prolab-orb-on {
+  opacity: 1;
+  animation: prolab-float 6s ease-in-out infinite;
+}
+
+@keyframes prolab-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+}
+
+.prolab-pop {
+  animation: prolab-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes prolab-wup {
+  to {
+    transform: none;
+  }
+}
+
+.prolab-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+
+.prolab-word-inner {
+  display: inline-block;
+  font-style: normal;
+  transform: translateY(105%);
+  animation: prolab-wup 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 @keyframes prolab-marquee {
@@ -68,8 +161,124 @@
   animation: prolab-marquee 34s linear infinite;
 }
 
-.prolab-marquee-track:hover {
+.prolab-marquee-track-rev {
+  animation: prolab-marquee 42s linear infinite reverse;
+}
+
+.prolab-marquee-track:hover,
+.prolab-marquee-track-rev:hover {
   animation-play-state: paused;
+}
+
+.prolab-marquee-mask {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* Mouse-tracking coral spotlight card effect */
+.prolab-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.prolab-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 106, 61, 0.14),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.prolab-spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Dark orb containers */
+.prolab-panel-dark {
+  background: linear-gradient(160deg, #1a1a1a, #0c0c0c 60%);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.prolab-panel-dark::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd9a0, #ff7a3d 40%, #c4260f 80%);
+  filter: blur(2px);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.prolab-flv-glow::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd9a0, #ff7a3d 40%, #c4260f 80%);
+  opacity: 0.75;
+  filter: blur(6px);
+  animation: prolab-float 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.prolab-final-cta {
+  background: var(--ink);
+  color: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.prolab-final-cta::after {
+  content: '';
+  position: absolute;
+  right: -80px;
+  bottom: -120px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f2b6ff 25%, #8fa5ff 60%, #ff8fb1);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Milestone gradient bars */
+.prolab-ms-1 {
+  background: linear-gradient(135deg, #8fa5ff, #6a5cff);
+}
+.prolab-ms-2 {
+  background: linear-gradient(135deg, #ff9a5c, #e5421a);
+}
+.prolab-ms-3 {
+  background: linear-gradient(135deg, #444, #111);
+}
+
+/* 3D tilt perspective cards */
+.prolab-tw {
+  perspective: 800px;
+}
+
+.prolab-tc {
+  transition: transform 0.2s ease-out;
+  transform-style: preserve-3d;
+}
+
+/* Range slider styling */
+input[type='range'].prolab-range {
+  width: 100%;
+  accent-color: var(--ink);
+  height: 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,8 +291,14 @@
     scroll-behavior: auto !important;
   }
 
-  .prolab-marquee-track {
+  .prolab-marquee-track,
+  .prolab-marquee-track-rev,
+  .prolab-orb-on {
     animation: none !important;
+  }
+
+  .prolab-word-inner {
+    transform: none !important;
   }
 }
 
@@ -162,4 +377,3 @@
     transform: rotateY(360deg);
   }
 }
-

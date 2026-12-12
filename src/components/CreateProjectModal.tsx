@@ -110,17 +110,17 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-project-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-[4px] overflow-y-auto"
     >
-      <div className="bg-white dark:bg-[#0A0A0A] border border-[#0A0A0A] dark:border-white/[0.2] max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-8">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E5E5E3] dark:border-white/[0.12]">
+      <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-8 text-[var(--ink)]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
           <div>
-            <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400 mb-1">
-              TENDER PROYEK BARU · DILINDUNGI REKENING BERSAMA
+            <p className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--mute)] mb-1">
+              Tender Proyek Baru · Dilindungi Rekening Bersama
             </p>
             <h2
               id="post-project-modal-title"
-              className="text-xl font-semibold text-[#0A0A0A] dark:text-white"
+              className="text-xl font-normal tracking-[-0.02em] text-[var(--ink)]"
             >
               Post a Project on Prolab
             </h2>
@@ -130,7 +130,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal pembuatan proyek"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 border border-[#E5E5E3] dark:border-white/[0.12] text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white"
+            className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-[var(--line)] text-[var(--mute)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors"
           >
             <X aria-hidden="true" className="w-4 h-4" />
           </button>
@@ -138,13 +138,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
         <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-xs text-neutral-600 dark:text-neutral-400">
+            <span className="text-xs text-[var(--mute)]">
               Lengkapi formulir tender di bawah atau gunakan contoh spesifikasi:
             </span>
             <button
               type="button"
               onClick={handleFillSample}
-              className="min-h-[38px] px-3 py-1.5 border border-[#0A0A0A] dark:border-white text-xs font-mono font-semibold text-[#0A0A0A] dark:text-white hover:bg-[#F7F7F5] dark:hover:bg-white/[0.08]"
+              className="min-h-[38px] px-4 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors"
             >
               Isi Contoh Spesifikasi
             </button>
@@ -154,7 +154,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div className="sm:col-span-2">
               <label
                 htmlFor="new-project-title"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Judul Proyek
               </label>
@@ -164,7 +164,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Masukkan judul proyek yang spesifik..."
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
               />
               {errors.title && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
@@ -177,7 +177,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-client"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Nama Perusahaan / Klien
               </label>
@@ -187,7 +187,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Nama Organisasi Anda"
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
               />
             </div>
           </div>
@@ -196,7 +196,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-category"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Kategori Proyek
               </label>
@@ -206,7 +206,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 onChange={(e) =>
                   setCategory(e.target.value as Exclude<ProjectCategory, 'All'>)
                 }
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white text-sm text-[#0A0A0A] dark:text-white focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-sm text-[var(--ink)] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -219,7 +219,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-status"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Tipe &amp; Urgensi Tender
               </label>
@@ -227,7 +227,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 id="new-project-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white text-sm text-[#0A0A0A] dark:text-white focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-sm text-[var(--ink)] focus:outline-none"
               >
                 {STATUSES.map((st) => (
                   <option key={st} value={st}>
@@ -242,7 +242,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-budget-min"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Budget Minimum (Rp)
               </label>
@@ -253,10 +253,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={budgetMin}
                 onChange={(e) => setBudgetMin(e.target.value)}
                 placeholder="Misal: 8000000"
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
               />
               {budgetMin && (
-                <div className="text-[11px] font-mono text-neutral-500 mt-1">
+                <div className="text-[11px] font-mono text-[var(--mute)] mt-1 tabular-nums">
                   {formatRupiah(Number(budgetMin) || 0)}
                 </div>
               )}
@@ -270,7 +270,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-budget-max"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Budget Maksimum (Rp)
               </label>
@@ -281,10 +281,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={budgetMax}
                 onChange={(e) => setBudgetMax(e.target.value)}
                 placeholder="Misal: 16000000"
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
               />
               {budgetMax && (
-                <div className="text-[11px] font-mono text-neutral-500 mt-1">
+                <div className="text-[11px] font-mono text-[var(--mute)] mt-1 tabular-nums">
                   {formatRupiah(Number(budgetMax) || 0)}
                 </div>
               )}
@@ -298,7 +298,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <div>
               <label
                 htmlFor="new-project-deadline"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
                 Target Selesai (Hari)
               </label>
@@ -310,7 +310,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={deadlineDays}
                 onChange={(e) => setDeadlineDays(e.target.value)}
                 placeholder="Misal: 21"
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
               />
               {errors.deadlineDays && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -322,7 +322,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
           {/* Tech Stack Selector */}
           <div>
-            <span className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+            <span className="block text-xs font-medium text-[var(--ink)] mb-2">
               Tech Stack &amp; Keahlian yang Dibutuhkan
             </span>
             <div
@@ -337,10 +337,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     key={tech}
                     type="button"
                     onClick={() => toggleStack(tech)}
-                    className={`min-h-[38px] px-3 py-1.5 font-mono text-xs transition-colors border ${
+                    className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs transition-colors border ${
                       selected
-                        ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] border-[#0A0A0A] dark:border-white font-semibold'
-                        : 'bg-[#F7F7F5] dark:bg-[#111111] text-neutral-700 dark:text-neutral-300 border-[#E5E5E3] dark:border-white/[0.12]'
+                        ? 'bg-[var(--btn)] text-[var(--btnink)] border-transparent font-medium'
+                        : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--ink)]'
                     }`}
                   >
                     {tech}
@@ -358,7 +358,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           <div>
             <label
               htmlFor="new-project-description"
-              className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+              className="block text-xs font-medium text-[var(--ink)] mb-1.5"
             >
               Deskripsi Ruang Lingkup &amp; Deliverable Proyek
             </label>
@@ -368,7 +368,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Jelaskan masalah utama, fitur wajib, dan ekspektasi serah terima source code..."
-              className="w-full px-3.5 py-2.5 bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.14] focus:border-[#0A0A0A] dark:focus:border-white text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none"
             />
             {errors.description && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
@@ -378,24 +378,24 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             )}
           </div>
 
-          <div className="bg-[#F7F7F5] dark:bg-[#111111] border border-[#E5E5E3] dark:border-white/[0.12] p-3 flex items-center gap-2.5 text-xs text-neutral-700 dark:text-neutral-300">
-            <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#0A0A0A] dark:text-white shrink-0" />
+          <div className="rounded-[16px] bg-[var(--bg)] border border-[var(--line)] p-3.5 flex items-center gap-2.5 text-xs text-[var(--mute)]">
+            <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#ff6a3d] shrink-0" />
             <span>
               Deposit Rekening Bersama dilakukan setelah Anda menyepakati pemenang tender dan jadwal milestone.
             </span>
           </div>
 
-          <div className="pt-3 border-t border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-[var(--line)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-4 py-2 border border-[#E5E5E3] dark:border-white/[0.14] text-xs font-mono font-medium text-neutral-700 dark:text-neutral-300"
+              className="min-h-[44px] px-5 py-2 rounded-full border border-[var(--line)] hover:border-[var(--ink)] text-xs font-medium text-[var(--ink)] transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="min-h-[44px] px-5 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-mono font-semibold text-white dark:text-[#0A0A0A] inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-6 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium inline-flex items-center gap-1.5 transition-opacity"
             >
               <Plus aria-hidden="true" className="w-4 h-4" />
               <span>Tayangkan Proyek Sekarang</span>

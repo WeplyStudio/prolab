@@ -134,23 +134,6 @@ function mapFirestoreProjectToView(record: FirestoreProjectRecord): Project {
   };
 }
 
-const GridSpacer: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
-  >
-    <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] h-12 sm:h-20 relative overflow-hidden">
-      <motion.span
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: false, amount: 0.4 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute bottom-0 left-0 right-0 h-[1px] bg-[#0A0A0A]/25 dark:bg-white/25 origin-left block"
-      />
-    </div>
-  </div>
-);
-
 function ProlabAppShell() {
   const {
     authReady,
@@ -311,6 +294,7 @@ function ProlabAppShell() {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
     if (theme === 'dark') {
       root.classList.add('dark');
     } else {
@@ -773,9 +757,9 @@ function ProlabAppShell() {
   return (
     <div
       id="top"
-      className="min-h-screen bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white flex flex-col transition-colors"
+      className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col transition-colors"
     >
-      {/* 1. Sticky Minimalist Geometric Navbar */}
+      {/* Sticky Minimalist Warm Navbar */}
       <Navbar
         activeSection={activeSection}
         isDashboardActive={isDashboardOpen}
@@ -799,20 +783,17 @@ function ProlabAppShell() {
 
       {/* Action Confirmation Banner */}
       {bannerMessage && (
-        <div
-          role="status"
-          className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111] px-4 sm:px-8 lg:px-14"
-        >
-          <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] px-8 py-3 flex items-center justify-between gap-4 text-xs sm:text-sm text-[#0A0A0A] dark:text-white">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
+        <div role="status" className="max-w-[1040px] w-full mx-auto px-6 pt-4">
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[16px] px-5 py-3 flex items-center justify-between gap-4 text-[13.5px] text-[var(--ink)]">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#ff6a3d] shrink-0" />
               <span>{bannerMessage}</span>
             </div>
             <button
               type="button"
               onClick={() => setBannerMessage(null)}
               aria-label="Tutup pemberitahuan"
-              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white p-1"
+              className="min-h-[34px] min-w-[34px] rounded-full inline-flex items-center justify-center text-[var(--mute)] hover:text-[var(--ink)] hover:bg-[var(--soft)] p-1 transition-colors"
             >
               <X aria-hidden="true" className="w-4 h-4" />
             </button>
@@ -905,227 +886,180 @@ function ProlabAppShell() {
           />
         ) : (
           <>
-            {/* 1. Recruiter Landing Hero (Platform Membuat Proyek) */}
+            {/* 1. Hero + Interactive Orb Stage + Trust Counter Bar */}
             <RecruiterHeroSection
               onOpenCreateProject={() => handleOpenDashboard('create')}
               onOpenProJob={() => handleOpenProJob()}
               onScrollToPricing={() => handleNavigate('pricing')}
             />
 
-            {/* 2. Architectural Infinite Text Slide Marquee */}
+            {/* 2. Dual Reversed Role & Stack Marquee */}
             <InfiniteTextTicker />
-
-            <GridSpacer />
 
             {/* 3. Core Platform Features Grid */}
             <FeaturesGridSection />
 
-            <GridSpacer />
-
             {/* 4. 4-Step Project & Recruitment Workflow */}
             <WorkflowSection onOpenCreateProject={() => handleOpenDashboard('create')} />
 
-            <GridSpacer />
-
-            {/* 5. Wireframe Geometric Grid "Escrow Safety, built in" */}
+            {/* 5. Escrow Safety, Built In */}
             <BentoEscrowSection
               onExploreProducts={() => handleOpenProJob('ready-made-products')}
               onOpenEscrowWallet={() => setIsEscrowModalOpen(true)}
             />
 
-            <GridSpacer />
-
-            {/* 6. Use Cases by Team Scale */}
+            {/* 6. Use Cases, Interactive Team Builder, Journey Timeline, Milestones & Live Bid Feed */}
             <UseCasesSection />
 
-            <GridSpacer />
-
-            {/* 7. Governance, Payout Schedule & Content Moderation */}
+            {/* 7. Badge Seals & 3D-Tilt Security Cards */}
             <SecurityGovernanceSection />
 
-            <GridSpacer />
-
-            {/* 8. Creator Subscription Pricing & Comparison Matrix */}
+            {/* 8. Creator Pricing, Escrow Cost Calculator & Comparison Table */}
             <CreatorPricingSection
               onSelectCreatorPlan={handleSelectCreatorPlan}
               onOpenProJob={() => handleOpenProJob()}
             />
 
-            <GridSpacer />
-
-            {/* 9. Client Impact Stories */}
-            <TestimonialsSection />
-
-            <GridSpacer />
+            {/* 9. Client Testimonials & ProJob Dark Promo Banner */}
+            <TestimonialsSection onOpenProJob={() => handleOpenProJob()} />
 
             {/* 10. Expanded 12-Item Interactive FAQ Section */}
             <FaqSection />
 
-            <GridSpacer />
+            {/* 11. Closing Dark Orb CTA Banner */}
+            <div className="max-w-[1040px] mx-auto px-6">
+              <div className="prolab-final-cta mt-24 rounded-[28px] p-8 sm:p-14 flex flex-col md:flex-row justify-between items-start md:items-center gap-7">
+                <h2 className="relative z-10 font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] max-w-[520px]">
+                  Bangun proyek bersama tim terbaik, atau temukan tender di ProJob.
+                </h2>
+                <div className="relative z-10 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDashboard('create')}
+                    className="inline-flex items-center gap-2 rounded-full px-[18px] py-[9px] text-[14px] font-medium bg-[var(--bg)] text-[var(--ink)] hover:opacity-90 active:scale-[0.97] transition-all"
+                  >
+                    <span>Buat proyek</span>
+                    <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenProJob()}
+                    className="inline-flex items-center gap-2 rounded-full px-[18px] py-[9px] text-[14px] font-medium border border-[var(--bg)]/35 text-[var(--bg)] hover:opacity-85 active:scale-[0.97] transition-all"
+                  >
+                    <span>Buka ProJob</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </>
         )}
       </main>
 
-      {/* Spacious Monochrome Geometric Grid Footer */}
-      <footer className="w-full bg-white dark:bg-[#0A0A0A] px-4 sm:px-8 lg:px-14 overflow-hidden">
-        <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12]">
-          {/* 1. High-Contrast Monochrome Closing CTA Grid Row */}
-          <motion.div
-            initial={{ opacity: 0, y: 24, filter: 'blur(4px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: false, amount: 0.25 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]"
-          >
-            <div className="lg:col-span-8 p-8 sm:p-14 lg:border-r border-b lg:border-b-0 border-white/15 dark:border-black/15">
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                09 / Get Started
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] leading-[1.1]">
-                Bangun proyek bersama tim terbaik, atau temukan tender di ProJob.
-              </h2>
-            </div>
-
-            <div className="lg:col-span-4 p-8 sm:p-14 flex flex-col justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleOpenDashboard('create')}
-                className="min-h-[46px] w-full px-6 py-3 bg-white dark:bg-[#0A0A0A] hover:bg-neutral-200 dark:hover:bg-neutral-800 text-[#0A0A0A] dark:text-white font-mono text-xs font-medium transition-colors flex items-center justify-between"
-              >
-                <span>Buat Proyek</span>
-                <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleOpenProJob()}
-                className="min-h-[46px] w-full px-6 py-3 border border-white/25 dark:border-black/25 hover:border-white dark:hover:border-black font-mono text-xs font-medium transition-colors flex items-center justify-between"
-              >
-                <span>ProJob</span>
-                <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-
-          {/* 2. Spacious Multi-Column Directory Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 divide-y sm:divide-y-0 lg:divide-x divide-[#E5E5E3] dark:divide-white/[0.12] border-b border-[#E5E5E3] dark:border-white/[0.12]">
-            <div className="lg:col-span-5 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-6 sm:border-r sm:border-b lg:border-r-0 lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-              <div>
-                <div className="text-[#0A0A0A] dark:text-white font-semibold text-base tracking-[-0.04em] mb-3">
-                  Prolab
-                </div>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed max-w-xs">
-                  Platform membuat proyek dan merekrut talenta teknologi di Indonesia.
-                </p>
-              </div>
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                Jakarta · Bandung · Surabaya · Bali
-              </div>
-            </div>
-
-            <div className="lg:col-span-2 p-6 sm:p-10 lg:p-12 sm:border-b lg:border-b-0 border-[#E5E5E3] dark:border-white/[0.12]">
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
+      {/* Spacious Editorial Footer */}
+      <footer className="pt-[72px] pb-10 mt-10">
+        <div className="max-w-[1040px] mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr] gap-8 text-[14px]">
+            <div className="col-span-2 md:col-span-1">
+              <div className="font-semibold text-[19px] tracking-[-0.03em] text-[var(--ink)]">
                 Prolab
               </div>
-              <div className="flex flex-col items-start text-xs text-neutral-600 dark:text-neutral-400">
-                <a
-                  href="#features"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('features');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Fitur
-                </a>
-                <a
-                  href="#workflow"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('workflow');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Alur Kerja
-                </a>
-                <a
-                  href="#pricing"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('pricing');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Harga
-                </a>
-              </div>
+              <p className="text-[var(--mute)] max-w-[240px] mt-2 text-[13px]">
+                Platform membuat proyek dan merekrut talenta teknologi di Indonesia.
+              </p>
             </div>
 
-            <div className="lg:col-span-3 p-6 sm:p-10 lg:p-12 sm:border-r lg:border-r-0 border-[#E5E5E3] dark:border-white/[0.12]">
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                ProJob
-              </div>
-              <div className="flex flex-col items-start text-xs text-neutral-600 dark:text-neutral-400">
-                <a
-                  href="/freelancer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenProJob('explore-projects');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Cari Proyek
-                </a>
-                <a
-                  href="/freelancer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenProJob('top-talents');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Direktori Talenta
-                </a>
-                <a
-                  href="/freelancer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenProJob('pricing');
-                  }}
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
-                >
-                  Paket Freelancer
-                </a>
-              </div>
+            <div>
+              <h4 className="font-medium text-[13px] mb-3 text-[var(--ink)]">Produk</h4>
+              <a
+                href="#features"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('features');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                Fitur
+              </a>
+              <a
+                href="#pricing"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('pricing');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                Harga
+              </a>
+              <a
+                href="#faq"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('faq');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                FAQ
+              </a>
             </div>
 
-            <div className="lg:col-span-2 p-6 sm:p-10 lg:p-12">
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                Legal
-              </div>
-              <div className="flex flex-col items-start text-xs text-neutral-600 dark:text-neutral-400">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveLegalDoc((prev) => (prev === 'terms' ? null : 'terms'))
-                  }
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors text-left"
-                >
-                  Syarat &amp; Ketentuan
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveLegalDoc((prev) => (prev === 'privacy' ? null : 'privacy'))
-                  }
-                  className="min-h-[38px] inline-flex items-center hover:text-[#0A0A0A] dark:hover:text-white transition-colors text-left"
-                >
-                  Kebijakan Privasi
-                </button>
-              </div>
+            <div>
+              <h4 className="font-medium text-[13px] mb-3 text-[var(--ink)]">Proyek</h4>
+              <a
+                href="/freelancer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenProJob('explore-projects');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                Cari proyek
+              </a>
+              <a
+                href="/freelancer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenProJob('top-talents');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                Direktori talenta
+              </a>
+              <a
+                href="/freelancer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenProJob('pricing');
+                }}
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 transition-colors"
+              >
+                Paket freelancer
+              </a>
+            </div>
+
+            <div>
+              <h4 className="font-medium text-[13px] mb-3 text-[var(--ink)]">Legal</h4>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveLegalDoc((prev) => (prev === 'terms' ? null : 'terms'))
+                }
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 text-left transition-colors"
+              >
+                Syarat &amp; ketentuan
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveLegalDoc((prev) => (prev === 'privacy' ? null : 'privacy'))
+                }
+                className="block text-[var(--mute)] hover:text-[var(--ink)] py-1 text-left transition-colors"
+              >
+                Kebijakan privasi
+              </button>
             </div>
           </div>
 
-          {/* Inline Expandable Legal Drawer */}
+          {/* Inline Expandable Legal Info */}
           <AnimatePresence initial={false}>
             {activeLegalDoc && (
               <motion.div
@@ -1133,11 +1067,11 @@ function ProlabAppShell() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.24 }}
-                className="overflow-hidden border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111]"
+                className="overflow-hidden mt-6"
               >
-                <div className="p-8 sm:p-12 flex flex-col md:flex-row md:items-start justify-between gap-6">
-                  <div className="max-w-3xl space-y-2 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                    <div className="font-mono text-xs text-[#0A0A0A] dark:text-white font-medium">
+                <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 sm:p-8 flex flex-col md:flex-row md:items-start justify-between gap-6">
+                  <div className="max-w-3xl space-y-2 text-[13.5px] text-[var(--mute)] leading-relaxed">
+                    <div className="font-medium text-[var(--ink)]">
                       {activeLegalDoc === 'terms'
                         ? 'Syarat & Ketentuan Penggunaan & Moderasi Konten'
                         : 'Kebijakan Privasi & Pelindungan Data (UU PDP)'}
@@ -1155,7 +1089,7 @@ function ProlabAppShell() {
                   <button
                     type="button"
                     onClick={() => setActiveLegalDoc(null)}
-                    className="min-h-[40px] px-4 py-2 border border-[#0A0A0A] dark:border-white font-mono text-xs text-[#0A0A0A] dark:text-white shrink-0 self-start"
+                    className="rounded-full px-4 py-1.5 bg-[var(--soft)] text-[var(--ink)] text-[13px] font-medium shrink-0 self-start hover:opacity-80 transition-opacity"
                   >
                     Tutup
                   </button>
@@ -1164,24 +1098,9 @@ function ProlabAppShell() {
             )}
           </AnimatePresence>
 
-          {/* 3. Architectural Wordmark Baseline */}
-          <div className="p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <a
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
-                handleBackToLanding();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              aria-label="Kembali ke atas halaman Prolab"
-              className="text-3xl sm:text-4xl font-semibold tracking-[-0.045em] leading-none text-[#0A0A0A] dark:text-white select-none hover:opacity-80 transition-opacity inline-flex items-center"
-            >
-              <span>Prolab</span>
-            </a>
-
-            <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-              © {new Date().getFullYear()} PT Prolab Teknologi Nusantara
-            </div>
+          <div className="mt-12 pt-5 border-t border-[var(--line)] text-[var(--mute)] text-[12.5px] flex flex-wrap justify-between gap-2">
+            <span>© {new Date().getFullYear()} PT Prolab Teknologi Nusantara</span>
+            <span>Jakarta · Surabaya · Bali</span>
           </div>
         </div>
       </footer>

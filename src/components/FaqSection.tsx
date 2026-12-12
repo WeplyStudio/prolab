@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { Plus, Minus } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 type FaqCategory = 'Semua' | 'Proyek' | 'Escrow' | 'ProJob' | 'Keamanan';
 
 interface FaqItem {
   id: string;
-  code: string;
   category: Exclude<FaqCategory, 'Semua'>;
   question: string;
   answer: string;
@@ -17,7 +15,6 @@ const FAQ_CATEGORIES: FaqCategory[] = ['Semua', 'Proyek', 'Escrow', 'ProJob', 'K
 const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-01',
-    code: '01',
     category: 'Proyek',
     question: 'Bagaimana alur membuat proyek di Prolab?',
     answer:
@@ -25,7 +22,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-02',
-    code: '02',
     category: 'Proyek',
     question: 'Apa perbedaan Open Bidding dan Rekrut Langsung?',
     answer:
@@ -33,7 +29,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-03',
-    code: '03',
     category: 'Proyek',
     question: 'Bagaimana aturan batas maksimal gaji bid per jam?',
     answer:
@@ -41,7 +36,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-04',
-    code: '04',
     category: 'Proyek',
     question: 'Berapa kuota pembuatan proyek bulanan di tiap paket?',
     answer:
@@ -49,15 +43,13 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-05',
-    code: '05',
     category: 'Escrow',
     question: 'Bagaimana dana diamankan di Rekening Bersama (Escrow)?',
     answer:
-      'Anggaran proyek disimpan pada Virtual Account kustodian terpisah dan dicairkan bertahap sesuai milestone (30% · 45% · 25%) hanya setelah deliverable setiap tahapan disetujui oleh pembuat proyek.',
+      'Anggaran proyek disimpan pada Virtual Account kustodian terpisah dan dicairkan bertahap sesuai milestone hanya setelah deliverable setiap tahapan disetujui oleh pembuat proyek.',
   },
   {
     id: 'faq-06',
-    code: '06',
     category: 'Escrow',
     question: 'Berapa potongan fee Escrow dan apakah pembayaran manual gratis?',
     answer:
@@ -65,7 +57,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-07',
-    code: '07',
     category: 'Escrow',
     question: 'Kapan deposit diproses dan bagaimana jadwal penarikan dana?',
     answer:
@@ -73,7 +64,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-08',
-    code: '08',
     category: 'ProJob',
     question: 'Bagaimana cara bergabung sebagai freelancer dan menerima rekrutmen?',
     answer:
@@ -81,7 +71,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-09',
-    code: '09',
     category: 'ProJob',
     question: 'Apa saja manfaat paket langganan freelancer di ProJob?',
     answer:
@@ -89,7 +78,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-10',
-    code: '10',
     category: 'ProJob',
     question: 'Bagaimana cara mendapatkan Badge PRO dan Badge VIP?',
     answer:
@@ -97,7 +85,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-11',
-    code: '11',
     category: 'Keamanan',
     question: 'Bagaimana sistem moderasi untuk proyek perjudian atau pornografi?',
     answer:
@@ -105,7 +92,6 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-12',
-    code: '12',
     category: 'Keamanan',
     question: 'Bagaimana penyelesaian sengketa dan hak milik source code?',
     answer:
@@ -128,131 +114,92 @@ export const FaqSection: React.FC = () => {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="w-full scroll-mt-16 border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14"
+      className="max-w-[1040px] mx-auto px-6 pt-24 scroll-mt-20"
     >
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] relative">
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -left-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
-        <span
-          aria-hidden="true"
-          className="hidden sm:block absolute -bottom-[9px] -right-[5px] font-mono text-xs text-neutral-400 dark:text-neutral-600 select-none pointer-events-none z-10"
-        >
-          +
-        </span>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-10 items-start">
+        <div className="lg:sticky lg:top-24 space-y-5">
+          <div>
+            <h2
+              id="faq-heading"
+              className="font-normal text-[clamp(28px,3.6vw,38px)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
+            >
+              Pertanyaan yang sering diajukan
+            </h2>
+            <p className="text-[var(--mute)] mt-3 text-[15px] max-w-[380px]">
+              Semua hal penting tentang alur proyek, biaya escrow, dan moderasi keamanan Prolab.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-start divide-y lg:divide-y-0 divide-[#E5E5E3] dark:divide-white/[0.12] bg-white dark:bg-[#0A0A0A]">
-          {/* Left 4 Columns: Sticky Editorial Header & Category Filter */}
-          <motion.div
-            initial={{ opacity: 0, y: 22, filter: 'blur(4px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
-            className="lg:col-span-4 lg:sticky lg:top-16 p-8 sm:p-12 bg-[#F7F7F5]/40 dark:bg-[#111111]/40 flex flex-col justify-between gap-8"
-          >
-            <div className="space-y-6">
-              <div>
-                <p className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                  08 / FAQ
-                </p>
-                <h2
-                  id="faq-heading"
-                  className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.1]"
-                >
-                  Pertanyaan yang Sering Diajukan
-                </h2>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Filter kategori FAQ"
-                className="flex flex-wrap gap-1.5"
-              >
-                {FAQ_CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(cat);
-                        const firstMatch =
-                          cat === 'Semua'
-                            ? FAQ_ITEMS[0]
-                            : FAQ_ITEMS.find((f) => f.category === cat);
-                        if (firstMatch) setOpenId(firstMatch.id);
-                      }}
-                      className={`min-h-[34px] px-3 py-1 font-mono text-xs transition-colors border whitespace-nowrap ${
-                        active
-                          ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] border-[#0A0A0A] dark:border-white font-medium'
-                          : 'bg-white dark:bg-[#0A0A0A] text-neutral-500 dark:text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white border-[#E5E5E3] dark:border-white/[0.12]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 tabular-nums">
-              {visibleItems.length} pertanyaan tersedia
-            </div>
-          </motion.div>
-
-          {/* Right 8 Columns: Hairline Accordion List */}
-          <div className="lg:col-span-8 lg:border-l border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-            {visibleItems.map((item) => {
-              const isOpen = openId === item.id;
+          <div role="group" aria-label="Filter kategori FAQ" className="flex flex-wrap gap-2">
+            {FAQ_CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat;
               return (
-                <div key={item.id} className="p-6 sm:px-10 sm:py-7">
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenId(isOpen ? null : item.id)}
-                      className="w-full min-h-[44px] flex items-start justify-between gap-6 text-left group"
-                    >
-                      <div className="flex items-baseline gap-4">
-                        <span className="font-mono text-xs text-neutral-400 dark:text-neutral-500 shrink-0 tabular-nums">
-                          {item.code}
-                        </span>
-                        <span className="text-sm sm:text-base font-medium tracking-[-0.015em] text-[#0A0A0A] dark:text-white group-hover:opacity-75 transition-opacity">
-                          {item.question}
-                        </span>
-                      </div>
-                      <span className="mt-1 text-[#0A0A0A] dark:text-white shrink-0">
-                        {isOpen ? (
-                          <Minus aria-hidden="true" className="w-4 h-4" />
-                        ) : (
-                          <Plus aria-hidden="true" className="w-4 h-4" />
-                        )}
-                      </span>
-                    </button>
-                  </h3>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.24, ease: EASE_OUT }}
-                        className="overflow-hidden"
-                      >
-                        <p className="mt-3.5 pl-8 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-[1.7] max-w-2xl">
-                          {item.answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    const firstMatch =
+                      cat === 'Semua'
+                        ? FAQ_ITEMS[0]
+                        : FAQ_ITEMS.find((f) => f.category === cat);
+                    if (firstMatch) setOpenId(firstMatch.id);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium border transition-colors ${
+                    active
+                      ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]'
+                      : 'bg-[var(--surface)] text-[var(--mute)] border-[var(--line)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {cat}
+                </button>
               );
             })}
           </div>
+        </div>
+
+        <div>
+          {visibleItems.map((item) => {
+            const isOpen = openId === item.id;
+            return (
+              <div key={item.id} className="border-b border-[var(--line)]">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenId(isOpen ? null : item.id)}
+                    className="w-full py-5 flex items-center justify-between gap-5 text-left font-medium text-[15px] text-[var(--ink)] hover:opacity-80 transition-opacity"
+                  >
+                    <span>{item.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`font-light text-[22px] leading-none text-[var(--mute)] transition-transform duration-200 ${
+                        isOpen ? 'rotate-45' : ''
+                      }`}
+                    >
+                      +
+                    </span>
+                  </button>
+                </h3>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT }}
+                      className="overflow-hidden"
+                    >
+                      <p className="text-[var(--mute)] pr-10 pb-5 text-[14.5px] leading-relaxed">
+                        {item.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

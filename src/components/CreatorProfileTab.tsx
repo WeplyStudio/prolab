@@ -110,15 +110,15 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E5E3] dark:border-white/[0.12]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--line)]">
         <div>
-          <div className="font-mono text-xs text-neutral-500 mb-1">
-            IDENTITAS KLIEN &amp; PERUSAHAAN
+          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)] mb-1">
+            Identitas Klien &amp; Perusahaan
           </div>
-          <h2 className="text-2xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
+          <h2 className="text-2xl font-normal tracking-[-0.03em] text-[var(--ink)]">
             Profil Pembuat Proyek
           </h2>
-          <p className="text-xs text-neutral-500 mt-1 max-w-2xl">
+          <p className="text-xs text-[var(--mute)] mt-1 max-w-2xl">
             Informasi ini tampil pada halaman profil publik klien agar freelancer dapat mengenal latar belakang bisnis dan riwayat proyek Anda sebelum mengajukan penawaran.
           </p>
         </div>
@@ -126,7 +126,7 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
         <button
           type="button"
           onClick={onOpenPublicProfile}
-          className="min-h-[42px] px-4 py-2 border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A] font-mono text-xs inline-flex items-center gap-2 transition-colors self-start sm:self-auto"
+          className="min-h-[42px] px-5 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)] text-xs font-medium inline-flex items-center gap-2 transition-colors self-start sm:self-auto"
         >
           <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
           <span>Lihat Profil Publik</span>
@@ -140,9 +140,9 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
             <div>
               <label
                 htmlFor="creator-display-name"
-                className="block font-mono text-[11px] text-neutral-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
-                NAMA PEMILIK PROYEK / PIC *
+                Nama Pemilik Proyek / PIC *
               </label>
               <input
                 id="creator-display-name"
@@ -153,16 +153,16 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Nama lengkap Anda"
-                className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="creator-company-name"
-                className="block font-mono text-[11px] text-neutral-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
-                NAMA PERUSAHAAN / BRAND / STUDIO
+                Nama Perusahaan / Brand / Studio
               </label>
               <input
                 id="creator-company-name"
@@ -171,7 +171,7 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Contoh: PT Nusantara Digital (opsional)"
-                className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)]"
               />
             </div>
           </div>
@@ -180,15 +180,15 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
             <div>
               <label
                 htmlFor="creator-industry"
-                className="block font-mono text-[11px] text-neutral-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
-                BIDANG INDUSTRI
+                Bidang Industri
               </label>
               <select
                 id="creator-industry"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
               >
                 {CREATOR_INDUSTRY_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -201,9 +201,9 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
             <div>
               <label
                 htmlFor="creator-location"
-                className="block font-mono text-[11px] text-neutral-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--ink)] mb-1.5"
               >
-                LOKASI / DOMISILI
+                Lokasi / Domisili
               </label>
               <input
                 id="creator-location"
@@ -212,7 +212,7 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Contoh: Jakarta Selatan, Indonesia"
-                className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)]"
               />
             </div>
           </div>
@@ -221,11 +221,11 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="creator-bio"
-                className="font-mono text-[11px] text-neutral-500"
+                className="text-xs font-medium text-[var(--ink)]"
               >
-                TENTANG PERUSAHAAN / PROFIL PEMBUAT PROYEK
+                Tentang Perusahaan / Profil Pembuat Proyek
               </label>
-              <span className="font-mono text-[11px] text-neutral-400">
+              <span className="font-mono text-[11px] text-[var(--mute)] tabular-nums">
                 {bio.length}/400
               </span>
             </div>
@@ -236,7 +236,7 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Ceritakan secara singkat produk, tim, atau jenis proyek digital yang sedang Anda bangun agar talenta terbaik tertarik berkolaborasi."
-              className="w-full px-3.5 py-2.5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white leading-relaxed"
+              className="w-full px-3.5 py-2.5 rounded-[16px] border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)] leading-relaxed"
             />
           </div>
 
@@ -244,7 +244,7 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[46px] px-6 py-2.5 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium inline-flex items-center gap-2 transition-colors"
+              className="min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 disabled:opacity-50 text-xs font-medium inline-flex items-center gap-2 transition-opacity"
             >
               <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Profil Pembuat Proyek'}</span>
@@ -254,109 +254,109 @@ export const CreatorProfileTab: React.FC<CreatorProfileTabProps> = ({
 
         {/* Right 5 Cols: Live Client Summary & Plan Perks */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="border border-[#E5E5E3] dark:border-white/[0.12] bg-[#FBFBF9] dark:bg-[#101010]">
-            <div className="p-5 border-b border-[#E5E5E3] dark:border-white/[0.12] space-y-2">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--bg)] overflow-hidden">
+            <div className="p-5 border-b border-[var(--line)] space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2 py-0.5 font-mono text-[10px] font-semibold bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
-                  PEMBUAT PROYEK
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--ink)] text-[var(--bg)]">
+                  Pembuat Proyek
                 </span>
                 {isVerifiedClient && (
-                  <span className="px-2 py-0.5 font-mono text-[10px] font-semibold border border-[#0A0A0A] dark:border-white text-[#0A0A0A] dark:text-white inline-flex items-center gap-1">
-                    <BadgeCheck aria-hidden="true" className="w-3 h-3" />
-                    <span>VERIFIED CLIENT</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center gap-1">
+                    <BadgeCheck aria-hidden="true" className="w-3 h-3 text-[#ff6a3d]" />
+                    <span>Verified Client</span>
                   </span>
                 )}
               </div>
-              <div className="text-base font-medium text-[#0A0A0A] dark:text-white">
+              <div className="text-base font-medium text-[var(--ink)]">
                 {companyName.trim() || displayName.trim() || 'Pembuat Proyek Prolab'}
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-neutral-500">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--mute)]">
                 <span className="inline-flex items-center gap-1">
-                  <Building2 aria-hidden="true" className="w-3 h-3" />
+                  <Building2 aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>{industry}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <MapPin aria-hidden="true" className="w-3 h-3" />
+                  <MapPin aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>{location || 'Indonesia'}</span>
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
+            <div className="grid grid-cols-2 divide-x divide-y divide-[var(--line)]">
               <div className="p-4">
-                <div className="font-mono text-[10px] text-neutral-400">PROYEK DIBUAT</div>
-                <div className="font-mono text-base font-semibold text-[#0A0A0A] dark:text-white mt-0.5 tabular-nums">
+                <div className="text-[11px] text-[var(--mute)]">Proyek Dibuat</div>
+                <div className="font-mono text-base font-medium text-[var(--ink)] mt-0.5 tabular-nums">
                   {projectStats.totalPublished} Proyek
                 </div>
               </div>
               <div className="p-4">
-                <div className="font-mono text-[10px] text-neutral-400">PROYEK SELESAI</div>
-                <div className="font-mono text-base font-semibold text-[#0A0A0A] dark:text-white mt-0.5 tabular-nums">
+                <div className="text-[11px] text-[var(--mute)]">Proyek Selesai</div>
+                <div className="font-mono text-base font-medium text-[var(--ink)] mt-0.5 tabular-nums">
                   {projectStats.completedCount} Selesai
                 </div>
               </div>
               <div className="p-4">
-                <div className="font-mono text-[10px] text-neutral-400">ESTIMASI ANGGARAN</div>
-                <div className="font-mono text-base font-semibold text-[#0A0A0A] dark:text-white mt-0.5 tabular-nums">
+                <div className="text-[11px] text-[var(--mute)]">Estimasi Anggaran</div>
+                <div className="font-mono text-base font-medium text-[var(--ink)] mt-0.5 tabular-nums">
                   {formatCompactRupiah(projectStats.totalEstimatedBudget)}
                 </div>
               </div>
               <div className="p-4">
-                <div className="font-mono text-[10px] text-neutral-400">PROYEK TERBUKA</div>
-                <div className="font-mono text-base font-semibold text-[#0A0A0A] dark:text-white mt-0.5 tabular-nums">
+                <div className="text-[11px] text-[var(--mute)]">Proyek Terbuka</div>
+                <div className="font-mono text-base font-medium text-[var(--ink)] mt-0.5 tabular-nums">
                   {projectStats.openCount} Aktif
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="border border-[#E5E5E3] dark:border-white/[0.12] p-5 space-y-3">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--bg)] p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="font-mono text-xs font-semibold text-[#0A0A0A] dark:text-white inline-flex items-center gap-1.5">
-                <ShieldCheck aria-hidden="true" className="w-4 h-4" />
+              <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5">
+                <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#ff6a3d]" />
                 <span>Paket Pembuat Proyek: {activePlan.name}</span>
               </div>
               <button
                 type="button"
                 onClick={onJumpToSubscription}
-                className="font-mono text-[11px] underline underline-offset-4 text-[#0A0A0A] dark:text-white hover:opacity-70"
+                className="text-xs font-medium underline underline-offset-4 text-[var(--ink)] hover:opacity-70"
               >
                 Kelola Paket
               </button>
             </div>
 
-            <dl className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12] text-xs font-mono">
-              <div className="py-2 flex items-center justify-between gap-2">
-                <dt className="text-neutral-500">Kuota Bulan Ini</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">
+            <dl className="divide-y divide-[var(--line)] text-xs">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-[var(--mute)]">Kuota Bulan Ini</dt>
+                <dd className="font-mono text-[var(--ink)] tabular-nums">
                   {quotaStatus.isUnlimited
                     ? `${quotaStatus.used} / Unlimited`
                     : `${quotaStatus.used} / ${quotaStatus.limit}`}
                 </dd>
               </div>
-              <div className="py-2 flex items-center justify-between gap-2">
-                <dt className="text-neutral-500">Fee Escrow</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">{activePlan.escrowFeeSummary}</dd>
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-[var(--mute)]">Fee Escrow</dt>
+                <dd className="font-mono text-[var(--ink)]">{activePlan.escrowFeeSummary}</dd>
               </div>
-              <div className="py-2 flex items-center justify-between gap-2">
-                <dt className="text-neutral-500">Project Boost</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-[var(--mute)]">Project Boost</dt>
+                <dd className="font-mono text-[var(--ink)] tabular-nums">
                   {boostStatus.total > 0
                     ? `${boostStatus.remaining} / ${boostStatus.total} kredit tersisa`
                     : 'Mulai paket Pro'}
                 </dd>
               </div>
-              <div className="py-2 flex items-center justify-between gap-2">
-                <dt className="text-neutral-500">Kapasitas Tim</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-[var(--mute)]">Kapasitas Tim</dt>
+                <dd className="font-mono text-[var(--ink)] tabular-nums">
                   {teamStatus.eligible
                     ? `${teamStatus.usedAccounts} / ${teamStatus.maxAccounts} akun`
                     : 'Solo (1 akun)'}
                 </dd>
               </div>
-              <div className="py-2 flex items-center justify-between gap-2">
-                <dt className="text-neutral-500">Auto Contract</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-[var(--mute)]">Auto Contract</dt>
+                <dd className="font-mono text-[var(--ink)] tabular-nums">
                   {contractStatus.total > 0
                     ? `${contractStatus.remaining} / ${contractStatus.total} kredit tersisa`
                     : 'Mulai paket Scale'}

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import { motion } from 'motion/react';
 import {
   AccountRole,
   BidFormInput,
@@ -28,8 +27,6 @@ interface ProjectDetailPageProps {
   onSubmitBid: (projectId: string, bid: BidFormInput) => Promise<void> | void;
   hasUserBid: boolean;
 }
-
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
   project,
@@ -128,8 +125,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
     });
     if (!validation.valid) {
       const firstError =
-        Object.values(validation.errors)[0] ||
-        'Mohon periksa kembali input Anda.';
+        Object.values(validation.errors)[0] || 'Mohon periksa kembali input Anda.';
       setErrorMessage(firstError);
       return;
     }
@@ -140,316 +136,280 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
       await onSubmitBid(project.id, bidPayload);
       setSubmittedSuccess(true);
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Gagal mengirim proposal bid.'
-      );
+      setErrorMessage(err instanceof Error ? err.message : 'Gagal mengirim proposal bid.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const otherProjects = allProjects
-    .filter((p) => p.id !== project.id)
-    .slice(0, 3);
+  const otherProjects = allProjects.filter((p) => p.id !== project.id).slice(0, 3);
 
   return (
-    <div className="w-full border-b border-[#E5E5E3] dark:border-white/[0.12] px-4 sm:px-8 lg:px-14">
-      <div className="max-w-[1160px] mx-auto border-x border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A]">
-        {/* Top Breadcrumb & Route Indicator Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE_OUT }}
-          className="px-8 sm:px-12 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5]/60 dark:bg-[#111111]/60"
+    <div className="max-w-[1040px] mx-auto px-6 py-8 space-y-6">
+      {/* Top Breadcrumb Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 bg-[var(--surface)] border border-[var(--line)] text-[13.5px] font-medium text-[var(--ink)] hover:opacity-80 transition-opacity"
         >
-          <button
-            type="button"
-            onClick={onBack}
-            className="min-h-[40px] inline-flex items-center gap-2 font-mono text-xs text-[#0A0A0A] dark:text-white hover:opacity-70 transition-opacity"
-          >
-            <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-            <span>Kembali</span>
-          </button>
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+          <span>Kembali</span>
+        </button>
 
-          <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-            {project.code}
-          </div>
-        </motion.div>
+        <span className="rounded-full px-3.5 py-1 bg-[var(--soft)] font-mono text-[12px] text-[var(--ink)]">
+          {project.code}
+        </span>
+      </div>
 
-        {/* Main 12-Column Geometric Split Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E3] dark:divide-white/[0.12] items-start">
-          {/* Left 7 Columns */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-            className="lg:col-span-7 divide-y divide-[#E5E5E3] dark:divide-white/[0.12]"
-          >
-            {/* 1. Tender Header */}
-            <div className="p-8 sm:p-12">
-              <div className="flex items-center justify-between gap-3 font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-4">
-                <span>
-                  {project.code} · {project.category}
-                </span>
-                <span className="text-[#0A0A0A] dark:text-white font-medium">
-                  {project.status}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-4xl font-medium tracking-[-0.035em] text-[#0A0A0A] dark:text-white leading-[1.12] mb-4">
-                {project.title}
-              </h1>
-
-              <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                {project.clientName} · {project.clientLocation} · Biaya Platform{' '}
-                {effectiveFeePercent}% ·{' '}
-                {project.paymentMethod === 'manual_external'
-                  ? 'Pembayaran Manual / Luar Prolab Tersedia'
-                  : 'Otomatis Prolab Escrow'}
-              </div>
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-start">
+        {/* Left Specification Column */}
+        <div className="space-y-4">
+          {/* Header Card */}
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between gap-3 text-[13px] text-[var(--mute)]">
+              <span>
+                <span className="font-mono">{project.code}</span> · {project.category}
+              </span>
+              <span className="rounded-full px-3 py-0.5 bg-[var(--soft)] text-[var(--ink)] font-medium text-[12px]">
+                {project.status}
+              </span>
             </div>
 
-            {/* 2. Key Metrics Strip (Includes Max Hourly Bid Cap) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 bg-[#F7F7F5]/40 dark:bg-[#111111]/40">
-              <div className="p-5 sm:p-6 border-b sm:border-b-0 border-r border-[#E5E5E3] dark:border-white/[0.12]">
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mb-1">
-                  Budget Estimasi
-                </div>
-                <div className="font-mono text-xs sm:text-sm font-medium text-[#0A0A0A] dark:text-white tabular-nums">
+            <h1 className="font-normal text-[clamp(26px,3.6vw,38px)] tracking-[-0.03em] text-[var(--ink)] leading-[1.12]">
+              {project.title}
+            </h1>
+
+            <div className="text-[13.5px] text-[var(--mute)]">
+              {project.clientName} · {project.clientLocation} · Biaya Platform{' '}
+              {effectiveFeePercent}% ·{' '}
+              {project.paymentMethod === 'manual_external'
+                ? 'Pembayaran Manual / Luar Prolab Tersedia'
+                : 'Otomatis Prolab Escrow'}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div className="bg-[var(--bg)] border border-[var(--line)] rounded-[14px] p-3.5">
+                <div className="text-[11.5px] text-[var(--mute)] mb-1">Budget Estimasi</div>
+                <div className="text-[13.5px] font-medium text-[var(--ink)] tabular-nums">
                   {formatBudgetRange(project.budgetMin, project.budgetMax)}
                 </div>
               </div>
-
-              <div className="p-5 sm:p-6 border-b sm:border-b-0 sm:border-r border-[#E5E5E3] dark:border-white/[0.12]">
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mb-1">
-                  Batas Maks. Bid/Jam
-                </div>
-                <div className="font-mono text-xs sm:text-sm font-semibold text-[#0A0A0A] dark:text-white tabular-nums">
+              <div className="bg-[var(--bg)] border border-[var(--line)] rounded-[14px] p-3.5">
+                <div className="text-[11.5px] text-[var(--mute)] mb-1">Maks. Bid/Jam</div>
+                <div className="text-[13.5px] font-medium text-[var(--ink)] tabular-nums">
                   {formatRupiah(effectiveMaxHourly)}/j
                 </div>
               </div>
-
-              <div className="p-5 sm:p-6 border-r border-[#E5E5E3] dark:border-white/[0.12]">
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mb-1">
-                  Durasi
-                </div>
-                <div className="font-mono text-xs sm:text-sm font-medium text-[#0A0A0A] dark:text-white tabular-nums">
+              <div className="bg-[var(--bg)] border border-[var(--line)] rounded-[14px] p-3.5">
+                <div className="text-[11.5px] text-[var(--mute)] mb-1">Durasi</div>
+                <div className="text-[13.5px] font-medium text-[var(--ink)] tabular-nums">
                   {project.deadlineDays} Hari
                 </div>
               </div>
-
-              <div className="p-5 sm:p-6">
-                <div className="font-mono text-[11px] text-neutral-400 dark:text-neutral-500 mb-1">
-                  Proposal
-                </div>
-                <div className="font-mono text-xs sm:text-sm font-medium text-[#0A0A0A] dark:text-white tabular-nums">
+              <div className="bg-[var(--bg)] border border-[var(--line)] rounded-[14px] p-3.5">
+                <div className="text-[11.5px] text-[var(--mute)] mb-1">Proposal</div>
+                <div className="text-[13.5px] font-medium text-[var(--ink)] tabular-nums">
                   {project.bidsCount} Bids
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Role Requirements */}
-            {project.roles && project.roles.length > 0 && (
-              <div className="p-8 sm:p-12 space-y-4">
-                <h2 className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                  ROLE YANG DIBUTUHKAN &amp; TARIF PER JAM
-                </h2>
-                <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-                  {project.roles.map((r) => (
-                    <div
-                      key={r.id}
-                      className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
-                          {r.roleType === 'Lainnya' && r.customRoleTitle
-                            ? r.customRoleTitle
-                            : r.roleType}
-                        </div>
-                        <div className="font-mono text-xs text-neutral-500">
-                          {r.headcount} orang · Estimasi {r.estimatedHours} jam kerja
-                        </div>
-                      </div>
-                      <div className="font-mono text-xs font-semibold text-[#0A0A0A] dark:text-white tabular-nums">
-                        {formatRupiah(r.hourlyRate)} / jam
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 3. Full Description & Scope Details */}
-            <div className="p-8 sm:p-12 space-y-5">
-              <h2 className="font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                01 / Spesifikasi Teknis
+          {/* Roles Card */}
+          {project.roles && project.roles.length > 0 && (
+            <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-4">
+              <h2 className="text-[15px] font-medium text-[var(--ink)]">
+                Role yang Dibutuhkan &amp; Tarif per Jam
               </h2>
-              <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                {project.description}
-              </p>
-
-              <ul className="border-t border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-                {project.scopeDetails.map((item, idx) => (
-                  <li
-                    key={item}
-                    className="py-4 flex items-start gap-3 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300"
+              <div className="space-y-2.5">
+                {project.roles.map((r) => (
+                  <div
+                    key={r.id}
+                    className="p-4 rounded-[16px] bg-[var(--bg)] border border-[var(--line)] flex flex-wrap items-center justify-between gap-2"
                   >
-                    <span className="font-mono text-xs text-[#0A0A0A] dark:text-white font-medium shrink-0 mt-0.5">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span>{item}</span>
-                  </li>
+                    <div>
+                      <div className="text-[14.5px] font-medium text-[var(--ink)]">
+                        {r.roleType === 'Lainnya' && r.customRoleTitle
+                          ? r.customRoleTitle
+                          : r.roleType}
+                      </div>
+                      <div className="text-[12.5px] text-[var(--mute)]">
+                        {r.headcount} orang · Estimasi {r.estimatedHours} jam kerja
+                      </div>
+                    </div>
+                    <div className="text-[14px] font-medium text-[var(--ink)] tabular-nums">
+                      {formatRupiah(r.hourlyRate)} / jam
+                    </div>
+                  </div>
                 ))}
-              </ul>
-
-              <div className="pt-2 font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                {project.techStack.join(' · ')}
               </div>
             </div>
+          )}
 
-            {/* 4. Automated Escrow Milestone Breakdown */}
-            <div className="p-8 sm:p-12">
-              <h2 className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-5">
-                02 / Tahapan Milestone
-              </h2>
-              <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-                {project.milestones.map((ms) => {
-                  const estMilestoneValue = Math.round(
-                    (numericAmount * ms.percentage) / 100
-                  );
-                  return (
-                    <div
-                      key={ms.title}
-                      className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
-                          {ms.title}
-                        </div>
-                        <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                          {ms.deliverable}
-                        </div>
-                      </div>
-                      <div className="sm:text-right shrink-0">
-                        <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                          {ms.percentage}%
-                        </div>
-                        <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 tabular-nums mt-0.5">
-                          {formatRupiah(estMilestoneValue)}
-                        </div>
+          {/* Description & Scope */}
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-5">
+            <h2 className="text-[15px] font-medium text-[var(--ink)]">Spesifikasi Teknis</h2>
+            <p className="text-[14.5px] text-[var(--mute)] leading-relaxed">{project.description}</p>
+
+            <ul className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+              {project.scopeDetails.map((item, idx) => (
+                <li
+                  key={item}
+                  className="py-3.5 flex items-start gap-3 text-[13.5px] text-[var(--mute)]"
+                >
+                  <span className="font-mono text-[12px] text-[#ff6a3d] font-medium shrink-0 mt-0.5">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {project.techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-full px-3 py-1 bg-[var(--bg)] border border-[var(--line)] text-[12px] text-[var(--mute)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Milestones Card */}
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-4">
+            <h2 className="text-[15px] font-medium text-[var(--ink)]">Tahapan Milestone</h2>
+            <div className="space-y-2.5">
+              {project.milestones.map((ms) => {
+                const estMilestoneValue = Math.round((numericAmount * ms.percentage) / 100);
+                return (
+                  <div
+                    key={ms.title}
+                    className="p-4 rounded-[16px] bg-[var(--bg)] border border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-[14px] font-medium text-[var(--ink)]">{ms.title}</div>
+                      <div className="text-[12.5px] text-[var(--mute)] mt-0.5">{ms.deliverable}</div>
+                    </div>
+                    <div className="sm:text-right shrink-0">
+                      <div className="text-[13px] font-medium text-[#ff6a3d]">{ms.percentage}%</div>
+                      <div className="text-[13px] text-[var(--ink)] tabular-nums">
+                        {formatRupiah(estMilestoneValue)}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
+          </div>
 
-            {/* 5. Recent Bids Ledger (With Clickable /profile/:id:slug links) */}
-            <div className="p-8 sm:p-12">
-              <h2 className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-5">
-                03 / Riwayat Proposal ({project.recentBids.length})
-              </h2>
-              {project.recentBids.length === 0 ? (
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 py-6 border-y border-[#E5E5E3] dark:border-white/[0.12]">
-                  Belum ada proposal terbuka. Jadilah talenta pertama yang mengajukan penawaran.
-                </p>
-              ) : (
-                <div className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12]">
-                  {project.recentBids.map((bid) => (
-                    <div key={bid.id} className="p-5 sm:p-6">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-                        <div>
-                          {bid.bidderId && onOpenBidderProfile ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onOpenBidderProfile(bid.bidderId!, bid.freelancerName)
-                              }
-                              className="text-sm font-medium text-[#0A0A0A] dark:text-white hover:underline underline-offset-4"
-                            >
-                              {bid.freelancerName}
-                            </button>
-                          ) : (
-                            <span className="text-sm font-medium text-[#0A0A0A] dark:text-white">
-                              {bid.freelancerName}
-                            </span>
-                          )}
-                          <span className="font-mono text-xs text-neutral-400 dark:text-neutral-500 ml-2">
-                            {bid.freelancerRole}
-                          </span>
-                        </div>
-                        <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white tabular-nums">
-                          {formatRupiah(bid.amount)} · {bid.durationDays} Hari
-                        </div>
-                      </div>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                        {bid.proposalSnippet}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Right 5 Columns: Direct On-Page Bid Submission Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: EASE_OUT }}
-            className="lg:col-span-5 lg:sticky lg:top-20 p-8 sm:p-12 bg-[#F7F7F5]/35 dark:bg-[#111111]/35"
-          >
-            <div className="pb-5 mb-6 border-b border-[#E5E5E3] dark:border-white/[0.12]">
-              <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-1.5">
-                Batas Tarif Bid: Min. Rp 20.000 s/d Maks. {formatRupiah(effectiveMaxHourly)} / Jam
-              </div>
-              <h2 className="text-xl font-medium tracking-[-0.025em] text-[#0A0A0A] dark:text-white">
-                Place Bid pada {project.code}
-              </h2>
-            </div>
-
-            {(submittedSuccess || hasUserBid) && (
-              <div
-                role="status"
-                className="mb-6 p-4 border border-[#0A0A0A] dark:border-white bg-white dark:bg-[#0A0A0A] text-xs text-[#0A0A0A] dark:text-white"
-              >
-                <div className="font-mono font-medium mb-1 flex items-center gap-1.5">
-                  <Check aria-hidden="true" className="w-3.5 h-3.5" />
-                  <span>Proposal Terkirim</span>
-                </div>
-                <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                  Proposal Anda telah tercatat dengan pilihan metode pembayaran yang diajukan.
-                </p>
-              </div>
-            )}
-
-            {errorMessage && (
-              <div
-                role="alert"
-                className="mb-6 p-3.5 border border-[#0A0A0A] dark:border-white bg-white dark:bg-[#0A0A0A] text-xs text-[#0A0A0A] dark:text-white font-medium"
-              >
-                {errorMessage}
-              </div>
-            )}
-
-            {bidRestrictedReason ? (
-              <div
-                role="status"
-                className="p-5 border border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] space-y-2"
-              >
-                <div className="font-mono text-xs font-medium text-[#0A0A0A] dark:text-white">
-                  {isOwnProject ? 'PROYEK MILIK ANDA' : 'KHUSUS AKUN FREELANCER'}
-                </div>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                  {bidRestrictedReason}
-                </p>
-              </div>
+          {/* Recent Bids Card */}
+          <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-4">
+            <h2 className="text-[15px] font-medium text-[var(--ink)]">
+              Riwayat Proposal ({project.recentBids.length})
+            </h2>
+            {project.recentBids.length === 0 ? (
+              <p className="text-[13.5px] text-[var(--mute)] py-4">
+                Belum ada proposal terbuka. Jadilah talenta pertama yang mengajukan penawaran.
+              </p>
             ) : (
-            <form onSubmit={handleFormSubmit} className="space-y-5">
+              <div className="space-y-2.5">
+                {project.recentBids.map((bid) => (
+                  <div
+                    key={bid.id}
+                    className="p-4 rounded-[16px] bg-[var(--bg)] border border-[var(--line)] space-y-1.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        {bid.bidderId && onOpenBidderProfile ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenBidderProfile(bid.bidderId!, bid.freelancerName)
+                            }
+                            className="text-[14px] font-medium text-[var(--ink)] hover:underline underline-offset-4"
+                          >
+                            {bid.freelancerName}
+                          </button>
+                        ) : (
+                          <span className="text-[14px] font-medium text-[var(--ink)]">
+                            {bid.freelancerName}
+                          </span>
+                        )}
+                        <span className="text-[12px] text-[var(--mute)] ml-2">
+                          {bid.freelancerRole}
+                        </span>
+                      </div>
+                      <div className="text-[13px] font-medium text-[var(--ink)] tabular-nums">
+                        {formatRupiah(bid.amount)} · {bid.durationDays} Hari
+                      </div>
+                    </div>
+                    <p className="text-[13px] text-[var(--mute)] leading-relaxed">
+                      {bid.proposalSnippet}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Sticky Bid Submission Card */}
+        <div className="lg:sticky lg:top-24 bg-[var(--surface)] border border-[var(--line)] rounded-[24px] p-6 sm:p-8 space-y-5">
+          <div className="pb-4 border-b border-[var(--line)]">
+            <div className="text-[12px] text-[var(--mute)] mb-1">
+              Batas Tarif Bid: Min. Rp 20.000 s/d Maks. {formatRupiah(effectiveMaxHourly)} / Jam
+            </div>
+            <h2 className="text-[20px] font-medium tracking-[-0.02em] text-[var(--ink)]">
+              Place Bid pada {project.code}
+            </h2>
+          </div>
+
+          {(submittedSuccess || hasUserBid) && (
+            <div
+              role="status"
+              className="p-4 rounded-[16px] border border-[var(--ink)] bg-[var(--bg)] text-[13px] text-[var(--ink)]"
+            >
+              <div className="font-medium mb-1 flex items-center gap-1.5">
+                <Check aria-hidden="true" className="w-4 h-4 text-[#ff6a3d]" />
+                <span>Proposal Terkirim</span>
+              </div>
+              <p className="text-[var(--mute)] leading-relaxed">
+                Proposal Anda telah tercatat dengan pilihan metode pembayaran yang diajukan.
+              </p>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-[14px] border border-[#ff6a3d]/40 bg-[#ff6a3d]/10 text-[13px] text-[#ff6a3d] font-medium"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          {bidRestrictedReason ? (
+            <div
+              role="status"
+              className="p-5 rounded-[18px] border border-[var(--line)] bg-[var(--bg)] space-y-2"
+            >
+              <div className="text-[13px] font-medium text-[#ff6a3d]">
+                {isOwnProject ? 'Proyek Milik Anda' : 'Khusus Akun Freelancer'}
+              </div>
+              <p className="text-[13.5px] text-[var(--mute)] leading-relaxed">
+                {bidRestrictedReason}
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleFormSubmit} className="space-y-4">
               <div>
                 <label
                   htmlFor="page-bid-role"
-                  className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2"
+                  className="block text-[13px] font-medium text-[var(--mute)] mb-1.5"
                 >
                   Role yang Dilamar
                 </label>
@@ -458,7 +418,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                     id="page-bid-role"
                     value={roleName}
                     onChange={(e) => setRoleName(e.target.value)}
-                    className="w-full min-h-[44px] px-4 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] font-mono text-xs text-[#0A0A0A] dark:text-white focus:outline-none"
+                    className="w-full min-h-[44px] px-4 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] text-[13.5px] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                   >
                     {project.roles.map((r) => {
                       const label =
@@ -478,16 +438,16 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                     type="text"
                     value={roleName}
                     onChange={(e) => setRoleName(e.target.value)}
-                    className="w-full min-h-[44px] px-4 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] text-xs text-[#0A0A0A] dark:text-white focus:outline-none"
+                    className="w-full min-h-[44px] px-4 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] text-[13.5px] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                   />
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label
                     htmlFor="page-bid-hourly"
-                    className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2"
+                    className="block text-[13px] font-medium text-[var(--mute)] mb-1.5"
                   >
                     Tarif / Jam (Rp)
                   </label>
@@ -499,10 +459,10 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                     step={5000}
                     value={hourlyRateInput}
                     onChange={(e) => setHourlyRateInput(e.target.value)}
-                    className="w-full min-h-[44px] px-4 py-2 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white focus:outline-none"
+                    className="w-full min-h-[44px] px-4 py-2 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-[14px] text-[var(--ink)] focus:outline-none"
                     required
                   />
-                  <div className="font-mono text-[10px] text-neutral-400 mt-1">
+                  <div className="text-[11.5px] text-[var(--mute)] mt-1">
                     Maks. {formatRupiah(effectiveMaxHourly)}/jam
                   </div>
                 </div>
@@ -510,7 +470,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                 <div>
                   <label
                     htmlFor="page-bid-hours"
-                    className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2"
+                    className="block text-[13px] font-medium text-[var(--mute)] mb-1.5"
                   >
                     Estimasi Jam Kerja
                   </label>
@@ -521,7 +481,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                     max={2000}
                     value={hoursInput}
                     onChange={(e) => setHoursInput(e.target.value)}
-                    className="w-full min-h-[44px] px-4 py-2 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white focus:outline-none"
+                    className="w-full min-h-[44px] px-4 py-2 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-[14px] text-[var(--ink)] focus:outline-none"
                     required
                   />
                 </div>
@@ -530,7 +490,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
               <div>
                 <label
                   htmlFor="page-bid-duration"
-                  className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2"
+                  className="block text-[13px] font-medium text-[var(--mute)] mb-1.5"
                 >
                   Durasi Pengerjaan (Hari)
                 </label>
@@ -541,25 +501,24 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                   max={365}
                   value={durationInput}
                   onChange={(e) => setDurationInput(e.target.value)}
-                  className="w-full min-h-[44px] px-4 py-2 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] focus:border-[#0A0A0A] dark:focus:border-white font-mono text-sm text-[#0A0A0A] dark:text-white focus:outline-none"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-[14px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] font-mono text-[14px] text-[var(--ink)] focus:outline-none"
                   placeholder="30"
                   required
                 />
               </div>
 
-              {/* Payment Method Choice */}
               <div>
-                <div className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2">
+                <div className="block text-[13px] font-medium text-[var(--mute)] mb-1.5">
                   Pilihan Penerimaan Pembayaran
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('auto_escrow')}
-                    className={`p-3 text-left border font-mono text-[11px] transition-colors ${
+                    className={`p-3 rounded-[14px] text-left border text-[12.5px] font-medium transition-colors ${
                       paymentMethod === 'auto_escrow'
-                        ? 'border-[#0A0A0A] dark:border-white bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]'
-                        : 'border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-neutral-600 dark:text-neutral-300'
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--mute)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Otomatis (Prolab Escrow)
@@ -567,10 +526,10 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('manual_external')}
-                    className={`p-3 text-left border font-mono text-[11px] transition-colors ${
+                    className={`p-3 rounded-[14px] text-left border text-[12.5px] font-medium transition-colors ${
                       paymentMethod === 'manual_external'
-                        ? 'border-[#0A0A0A] dark:border-white bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]'
-                        : 'border-[#E5E5E3] dark:border-white/[0.16] bg-white dark:bg-[#0A0A0A] text-neutral-600 dark:text-neutral-300'
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--mute)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Manual / Luar Prolab
@@ -578,38 +537,31 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                 </div>
               </div>
 
-              {/* Clean Hairline Fee Breakdown */}
-              <div className="py-4 border-y border-[#E5E5E3] dark:border-white/[0.12] space-y-2 text-xs">
-                <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+              <div className="py-3.5 border-y border-[var(--line)] space-y-2 text-[13px]">
+                <div className="flex items-center justify-between text-[var(--mute)]">
                   <span>
-                    Total Penawaran ({formatRupiah(numericHourlyRate)}/jam x {numericHours}j)
+                    Total Penawaran ({formatRupiah(numericHourlyRate)}/j x {numericHours}j)
                   </span>
-                  <span className="font-mono tabular-nums">
-                    {formatRupiah(escrowBreakdown.grossAmount)}
-                  </span>
+                  <span className="tabular-nums">{formatRupiah(escrowBreakdown.grossAmount)}</span>
                 </div>
-                <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                <div className="flex items-center justify-between text-[var(--mute)]">
                   <span>
                     {paymentMethod === 'manual_external'
                       ? 'Potongan Platform (0% · Manual)'
                       : `Potongan Escrow (${effectiveFeePercent}%)`}
                   </span>
-                  <span className="font-mono tabular-nums">
-                    - {formatRupiah(escrowBreakdown.platformFee)}
-                  </span>
+                  <span className="tabular-nums">- {formatRupiah(escrowBreakdown.platformFee)}</span>
                 </div>
-                <div className="pt-2 border-t border-[#E5E5E3] dark:border-white/[0.1] flex items-center justify-between font-medium text-[#0A0A0A] dark:text-white">
+                <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between font-medium text-[var(--ink)]">
                   <span>Estimasi Diterima Bersih</span>
-                  <span className="font-mono tabular-nums">
-                    {formatRupiah(escrowBreakdown.netPayout)}
-                  </span>
+                  <span className="tabular-nums">{formatRupiah(escrowBreakdown.netPayout)}</span>
                 </div>
               </div>
 
               <div>
                 <label
                   htmlFor="page-bid-cover"
-                  className="block font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-2"
+                  className="block text-[13px] font-medium text-[var(--mute)] mb-1.5"
                 >
                   Rencana Eksekusi &amp; Portofolio
                 </label>
@@ -619,17 +571,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                   value={coverLetter}
                   onChange={(e) => setCoverLetter(e.target.value)}
                   placeholder="Jelaskan arsitektur teknis dan pengalaman relevan..."
-                  className="w-full p-4 bg-white dark:bg-[#0A0A0A] border border-[#E5E5E3] dark:border-white/[0.16] focus:border-[#0A0A0A] dark:focus:border-white text-xs sm:text-sm text-[#0A0A0A] dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none leading-relaxed"
+                  className="w-full p-4 rounded-[16px] bg-[var(--bg)] border border-[var(--line)] focus:border-[var(--ink)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none leading-relaxed"
                   required
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer">
+              <label className="flex items-start gap-2.5 text-[12.5px] text-[var(--mute)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={mutualAgreementAccepted}
                   onChange={(e) => setMutualAgreementAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#0A0A0A] dark:accent-white"
+                  className="mt-0.5 w-4 h-4 accent-[var(--ink)]"
                 />
                 <span>
                   Saya menyetujui metode pembayaran{' '}
@@ -643,7 +595,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[48px] w-full px-6 py-3 bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium transition-colors flex items-center justify-between"
+                className="min-h-[46px] w-full px-6 py-3 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-85 disabled:opacity-50 text-[14px] font-medium transition-opacity flex items-center justify-between"
               >
                 <span>
                   {submitting
@@ -655,55 +607,50 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                 <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
               </button>
             </form>
-            )}
-          </motion.div>
+          )}
         </div>
+      </div>
 
-        {/* Other Open Tenders Strip */}
-        {otherProjects.length > 0 && (
-          <div className="border-t border-[#E5E5E3] dark:border-white/[0.12]">
-            <div className="px-8 sm:px-12 py-4 bg-[#F7F7F5]/60 dark:bg-[#111111]/60 border-b border-[#E5E5E3] dark:border-white/[0.12] font-mono text-xs text-neutral-400 dark:text-neutral-500">
-              Tender Terbuka Lainnya
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E3] dark:divide-white/[0.12]">
-              {otherProjects.map((other) => (
-                <div
-                  key={other.id}
-                  className="p-8 sm:p-10 flex flex-col justify-between gap-6 hover:bg-[#F7F7F5]/50 dark:hover:bg-white/[0.015] transition-colors"
-                >
-                  <div>
-                    <div className="font-mono text-xs text-neutral-400 dark:text-neutral-500 mb-3">
-                      {other.category}
-                    </div>
-                    <h3 className="text-base font-medium text-[#0A0A0A] dark:text-white">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject(other)}
-                        className="text-left hover:underline underline-offset-4"
-                      >
-                        {other.title}
-                      </button>
-                    </h3>
-                  </div>
-                  <div className="pt-4 border-t border-[#E5E5E3] dark:border-white/[0.1] flex items-center justify-between font-mono text-xs">
-                    <span className="font-medium text-[#0A0A0A] dark:text-white">
-                      {formatBudgetRange(other.budgetMin, other.budgetMax)}
-                    </span>
+      {/* Other Open Tenders */}
+      {otherProjects.length > 0 && (
+        <div className="pt-8 space-y-4">
+          <h2 className="text-[18px] font-medium text-[var(--ink)]">Tender Terbuka Lainnya</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {otherProjects.map((other) => (
+              <div
+                key={other.id}
+                className="bg-[var(--surface)] border border-[var(--line)] rounded-[20px] p-6 flex flex-col justify-between gap-5"
+              >
+                <div>
+                  <div className="text-[12px] text-[var(--mute)] mb-2">{other.category}</div>
+                  <h3 className="text-[16px] font-medium text-[var(--ink)]">
                     <button
                       type="button"
                       onClick={() => onSelectProject(other)}
-                      className="min-h-[40px] px-2 -mr-2 text-[#0A0A0A] dark:text-white hover:opacity-70 inline-flex items-center gap-1"
+                      className="text-left hover:underline underline-offset-4"
                     >
-                      <span>Lihat</span>
-                      <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                      {other.title}
                     </button>
-                  </div>
+                  </h3>
                 </div>
-              ))}
-            </div>
+                <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between text-[13px]">
+                  <span className="font-medium text-[var(--ink)] tabular-nums">
+                    {formatBudgetRange(other.budgetMin, other.budgetMax)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(other)}
+                    className="rounded-full px-3 py-1 bg-[var(--soft)] text-[var(--ink)] font-medium inline-flex items-center gap-1 hover:opacity-80"
+                  >
+                    <span>Lihat</span>
+                    <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

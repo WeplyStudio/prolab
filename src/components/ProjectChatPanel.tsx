@@ -215,14 +215,14 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
 
   if (!hasAnyThreads) {
     return (
-      <div className="p-8 sm:p-12 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111]">
-        <div className="w-11 h-11 border border-[#E5E5E3] dark:border-white/15 flex items-center justify-center mb-5 text-[#0A0A0A] dark:text-white">
+      <div className="p-8 sm:p-12 rounded-[24px] border border-[var(--line)] bg-[var(--bg)]">
+        <div className="w-11 h-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center mb-5 text-[#ff6a3d]">
           <Lock aria-hidden="true" className="w-5 h-5" />
         </div>
-        <h3 className="text-lg font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-white mb-2">
+        <h3 className="text-lg font-medium tracking-[-0.02em] text-[var(--ink)] mb-2">
           Belum Ada Ruang Chat Proyek Aktif
         </h3>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl leading-relaxed">
+        <p className="text-sm text-[var(--mute)] max-w-xl leading-relaxed">
           {role === 'freelancer'
             ? 'Fitur chat hanya terbuka setelah Anda berhasil direkrut ke sebuah proyek, baik melalui proposal bid yang diterima maupun undangan rekrut instan yang Anda setujui.'
             : 'Ruang chat otomatis terbuka setelah Anda menerima bid freelancer pada proyek Anda atau setelah freelancer menyetujui tawaran rekrut langsung.'}
@@ -232,20 +232,20 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
   }
 
   return (
-    <div className="border border-[#E5E5E3] dark:border-white/[0.12] bg-white dark:bg-[#0A0A0A] grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+    <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] grid grid-cols-1 lg:grid-cols-12 min-h-[540px] overflow-hidden">
       {/* Left Thread List */}
       <div
-        className={`lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E5E5E3] dark:border-white/[0.12] flex flex-col ${
+        className={`lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[var(--line)] flex flex-col ${
           activeChat ? 'hidden lg:flex' : 'flex'
         }`}
       >
-        <div className="p-4 border-b border-[#E5E5E3] dark:border-white/[0.12] bg-[#F7F7F5] dark:bg-[#111111]">
-          <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="p-4 border-b border-[var(--line)] bg-[var(--bg)]">
+          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--mute)]">
             Percakapan Proyek ({myProjectChats.length + uninitializedPartnerships.length})
           </div>
         </div>
 
-        <div className="divide-y divide-[#E5E5E3] dark:divide-white/[0.12] overflow-y-auto flex-1">
+        <div className="divide-y divide-[var(--line)] overflow-y-auto flex-1">
           {myProjectChats.map((chat) => {
             const isSelected = chat.id === activeChat?.id;
             const counterpartName =
@@ -260,17 +260,15 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                 onClick={() => setActiveChatId(chat.id)}
                 className={`w-full text-left p-4 transition-colors ${
                   isSelected
-                    ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A]'
-                    : 'bg-white dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#111111]'
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--bg)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="font-medium text-sm truncate">{counterpartName}</span>
                   <span
                     className={`font-mono text-[10px] shrink-0 ${
-                      isSelected
-                        ? 'text-neutral-300 dark:text-neutral-600'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                      isSelected ? 'opacity-70' : 'text-[var(--mute)]'
                     }`}
                   >
                     {sourceLabel}
@@ -278,18 +276,14 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                 </div>
                 <div
                   className={`font-mono text-[11px] truncate mb-1 ${
-                    isSelected
-                      ? 'text-neutral-300 dark:text-neutral-700'
-                      : 'text-neutral-600 dark:text-neutral-400'
+                    isSelected ? 'opacity-80' : 'text-[var(--mute)]'
                   }`}
                 >
                   {chat.projectTitle}
                 </div>
                 <p
                   className={`text-xs truncate ${
-                    isSelected
-                      ? 'text-neutral-400 dark:text-neutral-600'
-                      : 'text-neutral-500 dark:text-neutral-400'
+                    isSelected ? 'opacity-70' : 'text-[var(--mute)]'
                   }`}
                 >
                   {chat.lastMessageText || 'Belum ada pesan.'}
@@ -302,23 +296,23 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
             const counterpartName =
               firebaseUser?.uid === item.ownerId ? item.freelancerName : item.ownerName;
             return (
-              <div key={item.chatId} className="p-4 space-y-2.5 bg-[#F7F7F5]/60 dark:bg-[#111111]/60">
+              <div key={item.chatId} className="p-4 space-y-2.5 bg-[var(--bg)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-sm text-[#0A0A0A] dark:text-white truncate">
+                  <span className="font-medium text-sm text-[var(--ink)] truncate">
                     {counterpartName}
                   </span>
-                  <span className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+                  <span className="font-mono text-[10px] text-[#ff6a3d]">
                     Siap Kickoff
                   </span>
                 </div>
-                <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400 truncate">
+                <div className="font-mono text-[11px] text-[var(--mute)] truncate">
                   {item.projectTitle}
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleOpenEligibleChat(item)}
                   disabled={openingId === item.chatId}
-                  className="min-h-[38px] w-full px-3 py-1.5 border border-[#0A0A0A] dark:border-white font-mono text-xs text-[#0A0A0A] dark:text-white hover:bg-[#0A0A0A] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0A0A] transition-colors inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[38px] w-full px-4 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   {openingId === item.chatId ? (
                     <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
@@ -341,28 +335,28 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
       >
         {activeChat ? (
           <>
-            <div className="p-4 border-b border-[#E5E5E3] dark:border-white/[0.12] flex items-center justify-between gap-3 bg-[#F7F7F5] dark:bg-[#111111]">
+            <div className="p-4 border-b border-[var(--line)] flex items-center justify-between gap-3 bg-[var(--bg)]">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setActiveChatId(null)}
                   aria-label="Kembali ke daftar percakapan"
-                  className="lg:hidden min-h-[38px] min-w-[38px] border border-[#E5E5E3] dark:border-white/15 inline-flex items-center justify-center text-[#0A0A0A] dark:text-white"
+                  className="lg:hidden w-9 h-9 rounded-full border border-[var(--line)] bg-[var(--surface)] inline-flex items-center justify-center text-[var(--ink)]"
                 >
                   <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                 </button>
                 <div className="min-w-0">
-                  <div className="font-medium text-sm text-[#0A0A0A] dark:text-white truncate">
+                  <div className="font-medium text-sm text-[var(--ink)] truncate">
                     {firebaseUser?.uid === activeChat.ownerId
                       ? activeChat.freelancerName
                       : activeChat.ownerName}
                   </div>
-                  <div className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                  <div className="font-mono text-[11px] text-[var(--mute)] truncate">
                     Proyek: {activeChat.projectTitle}
                   </div>
                 </div>
               </div>
-              <span className="font-mono text-[11px] px-2.5 py-1 border border-[#E5E5E3] dark:border-white/15 text-neutral-600 dark:text-neutral-300 shrink-0">
+              <span className="text-[11px] font-medium px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--mute)] shrink-0">
                 {activeChat.sourceType === 'direct_recruitment'
                   ? 'Rekrut Instan'
                   : 'Bid Diterima'}
@@ -374,9 +368,9 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <MessageSquare
                     aria-hidden="true"
-                    className="w-7 h-7 text-neutral-400 mb-3"
+                    className="w-7 h-7 text-[var(--mute)] mb-3"
                   />
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-sm">
+                  <p className="text-sm text-[var(--mute)] max-w-sm">
                     Ruang chat proyek sudah aktif. Kirim pesan pertama untuk memulai kickoff, ruang lingkup, dan jadwal kerja.
                   </p>
                 </div>
@@ -396,17 +390,15 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                       className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                     >
                       <div
-                        className={`max-w-[82%] p-3.5 border text-sm leading-relaxed ${
+                        className={`max-w-[82%] p-3.5 rounded-[18px] border text-sm leading-relaxed ${
                           isMine
-                            ? 'bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] border-[#0A0A0A] dark:border-white'
-                            : 'bg-[#F7F7F5] dark:bg-[#111111] text-[#0A0A0A] dark:text-white border-[#E5E5E3] dark:border-white/[0.12]'
+                            ? 'bg-[var(--ink)] text-[var(--bg)] border-transparent'
+                            : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]'
                         }`}
                       >
                         <div
                           className={`font-mono text-[10px] mb-1 ${
-                            isMine
-                              ? 'text-neutral-400 dark:text-neutral-600'
-                              : 'text-neutral-500 dark:text-neutral-400'
+                            isMine ? 'opacity-70' : 'text-[var(--mute)]'
                           }`}
                         >
                           {msg.senderName} ({msg.senderRole === 'creator' ? 'Pembuat Proyek' : 'Freelancer'})
@@ -414,9 +406,7 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                         <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                         <div
                           className={`font-mono text-[10px] mt-1.5 text-right ${
-                            isMine
-                              ? 'text-neutral-400 dark:text-neutral-600'
-                              : 'text-neutral-400 dark:text-neutral-500'
+                            isMine ? 'opacity-65' : 'text-[var(--mute)]'
                           }`}
                         >
                           {timeStr}
@@ -437,7 +427,7 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
 
             <form
               onSubmit={handleSend}
-              className="p-4 border-t border-[#E5E5E3] dark:border-white/[0.12] flex items-center gap-2.5"
+              className="p-4 border-t border-[var(--line)] flex items-center gap-2.5 bg-[var(--bg)]"
             >
               <label htmlFor="project-chat-input" className="sr-only">
                 Tulis pesan proyek
@@ -448,12 +438,12 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
                 placeholder="Tulis pesan untuk memulai atau koordinasi proyek..."
-                className="flex-1 min-h-[44px] px-3.5 py-2 border border-[#E5E5E3] dark:border-white/15 bg-white dark:bg-[#0A0A0A] text-sm text-[#0A0A0A] dark:text-white focus:outline-none focus:border-[#0A0A0A] dark:focus:border-white"
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:border-[var(--ink)]"
               />
               <button
                 type="submit"
                 disabled={sending || !draftText.trim()}
-                className="min-h-[44px] px-5 py-2 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] hover:opacity-90 disabled:opacity-40 font-mono text-xs font-medium inline-flex items-center gap-2 shrink-0"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 disabled:opacity-40 text-xs font-medium inline-flex items-center gap-2 shrink-0 transition-opacity"
               >
                 {sending ? (
                   <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
@@ -466,8 +456,8 @@ export const ProjectChatPanel: React.FC<ProjectChatPanelProps> = ({
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <MessageSquare aria-hidden="true" className="w-7 h-7 text-neutral-400 mb-3" />
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <MessageSquare aria-hidden="true" className="w-7 h-7 text-[var(--mute)] mb-3" />
+            <p className="text-sm text-[var(--mute)]">
               Pilih percakapan proyek di sebelah kiri untuk mulai berkirim pesan.
             </p>
           </div>

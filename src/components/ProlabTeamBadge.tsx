@@ -153,9 +153,9 @@ export const ProlabTeamBadge: React.FC<ProlabTeamBadgeProps> = ({
           }}
           aria-label="Lihat informasi lencana verifikasi Prolab Team"
           title="Eksklusif untuk anggota resmi Prolab Team (klik untuk detail)"
-          className={`inline-flex items-center gap-2 align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] dark:focus-visible:ring-white transition-colors ${
+          className={`inline-flex items-center gap-2 align-middle rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)] transition-all ${
             showLabel
-              ? 'px-3 py-1.5 border border-[#0A0A0A] dark:border-white bg-white dark:bg-[#0A0A0A] hover:bg-[#F7F7F5] dark:hover:bg-[#161616] text-[#0A0A0A] dark:text-white font-mono text-xs font-semibold'
+              ? 'px-3.5 py-1.5 border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] text-xs font-medium'
               : 'p-0.5 hover:opacity-85'
           }`}
         >
@@ -166,31 +166,31 @@ export const ProlabTeamBadge: React.FC<ProlabTeamBadgeProps> = ({
         {/* Crisp Hover Tooltip */}
         <span
           role="tooltip"
-          className="pointer-events-none opacity-0 group-hover/badge:opacity-100 group-focus-within/badge:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-30 w-56 px-3 py-2 bg-[#0A0A0A] dark:bg-white text-white dark:text-[#0A0A0A] text-[11px] font-sans leading-snug border border-[#0A0A0A] dark:border-white shadow-none"
+          className="pointer-events-none opacity-0 group-hover/badge:opacity-100 group-focus-within/badge:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-30 w-56 px-3 py-2 rounded-[14px] bg-[var(--ink)] text-[var(--bg)] text-[11px] font-sans leading-snug shadow-lg"
         >
           Lencana verifikasi resmi khusus anggota Prolab Team. Klik untuk detail.
         </span>
       </span>
 
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-        <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 flex flex-col max-w-[540px] mx-auto bg-white dark:bg-[#0A0A0A] border-t border-x border-[#E5E5E3] dark:border-white/[0.16] outline-none">
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[4px]" />
+        <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 flex flex-col max-w-[540px] mx-auto rounded-t-[24px] bg-[var(--surface)] border-t border-x border-[var(--line)] text-[var(--ink)] outline-none">
           {/* Drag Handle */}
           <div className="pt-3.5 pb-2 flex justify-center">
-            <div className="w-12 h-1 bg-[#E5E5E3] dark:bg-white/25" />
+            <div className="w-12 h-1 rounded-full bg-[var(--line)]" />
           </div>
 
           <div className="px-6 sm:px-8 pt-3 pb-8 space-y-6">
             {/* Header Row with Close */}
-            <div className="flex items-start justify-between gap-4">
-              <div className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                VERIFIKASI IDENTITAS RESMI
+            <div className="flex items-center justify-between gap-4">
+              <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--mute)]">
+                Verifikasi Identitas Resmi
               </div>
               <Drawer.Close asChild>
                 <button
                   type="button"
                   aria-label="Tutup panel verifikasi"
-                  className="p-1.5 border border-[#E5E5E3] dark:border-white/[0.16] text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white transition-colors"
+                  className="w-9 h-9 rounded-full border border-[var(--line)] inline-flex items-center justify-center text-[var(--mute)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors"
                 >
                   <X aria-hidden="true" className="w-4 h-4" />
                 </button>
@@ -198,51 +198,51 @@ export const ProlabTeamBadge: React.FC<ProlabTeamBadgeProps> = ({
             </div>
 
             {/* Centerpiece 3D Gold VIP Badge */}
-            <div className="py-6 px-5 border border-[#E5E5E3] dark:border-white/[0.12] bg-[#FBFBF9] dark:bg-[#111111] flex flex-col items-center text-center gap-4">
+            <div className="py-6 px-5 rounded-[20px] border border-[var(--line)] bg-[var(--bg)] flex flex-col items-center text-center gap-4">
               <GoldVipBadgeIcon size="lg" animated />
               <div className="space-y-1">
                 <div className="font-mono text-[11px] font-semibold tracking-wider text-[#b47400] dark:text-[#f5b301]">
                   PROLAB TEAM VERIFIED
                 </div>
-                <Drawer.Title className="text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
+                <Drawer.Title className="text-xl sm:text-2xl font-normal tracking-[-0.03em] text-[var(--ink)]">
                   Lencana Khusus Prolab Team
                 </Drawer.Title>
                 {ownerName && (
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Akun Terverifikasi: <span className="font-medium text-[#0A0A0A] dark:text-white">{ownerName}</span>
+                  <p className="text-xs text-[var(--mute)]">
+                    Akun Terverifikasi: <span className="font-medium text-[var(--ink)]">{ownerName}</span>
                   </p>
                 )}
               </div>
             </div>
 
             {/* Explanation Body */}
-            <Drawer.Description className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-              Lencana verifikasi Gold VIP ini bersifat eksklusif dan hanya diberikan kepada individu yang secara resmi termasuk dalam <strong className="text-[#0A0A0A] dark:text-white">Prolab Team</strong> (pendiri serta tim inti pengelola ekosistem Prolab). Lencana ini tidak diperjualbelikan dan tidak dapat diklaim oleh akun reguler.
+            <Drawer.Description className="text-sm text-[var(--mute)] leading-relaxed">
+              Lencana verifikasi Gold VIP ini bersifat eksklusif dan hanya diberikan kepada individu yang secara resmi termasuk dalam <strong className="text-[var(--ink)] font-medium">Prolab Team</strong> (pendiri serta tim inti pengelola ekosistem Prolab). Lencana ini tidak diperjualbelikan dan tidak dapat diklaim oleh akun reguler.
             </Drawer.Description>
 
             {/* Verification Details Table */}
-            <dl className="border border-[#E5E5E3] dark:border-white/[0.12] divide-y divide-[#E5E5E3] dark:divide-white/[0.12] text-xs">
+            <dl className="rounded-[16px] border border-[var(--line)] bg-[var(--bg)] divide-y divide-[var(--line)] text-xs overflow-hidden">
               <div className="px-4 py-3 flex items-center justify-between gap-3">
-                <dt className="font-mono text-neutral-500">Status Afiliasi</dt>
-                <dd className="text-[#0A0A0A] dark:text-white font-medium inline-flex items-center gap-1.5">
-                  <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5" />
+                <dt className="text-[var(--mute)]">Status Afiliasi</dt>
+                <dd className="text-[var(--ink)] font-medium inline-flex items-center gap-1.5">
+                  <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5 text-[#ff6a3d]" />
                   <span>Anggota Resmi Prolab Team</span>
                 </dd>
               </div>
               <div className="px-4 py-3 flex items-center justify-between gap-3">
-                <dt className="font-mono text-neutral-500">Keaslian Lencana</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">Terverifikasi Sistem Internal</dd>
+                <dt className="text-[var(--mute)]">Keaslian Lencana</dt>
+                <dd className="text-[var(--ink)]">Terverifikasi Sistem Internal</dd>
               </div>
               <div className="px-4 py-3 flex items-center justify-between gap-3">
-                <dt className="font-mono text-neutral-500">Ketersediaan</dt>
-                <dd className="text-[#0A0A0A] dark:text-white">Eksklusif Prolab Team</dd>
+                <dt className="text-[var(--mute)]">Ketersediaan</dt>
+                <dd className="text-[var(--ink)]">Eksklusif Prolab Team</dd>
               </div>
             </dl>
 
             <Drawer.Close asChild>
               <button
                 type="button"
-                className="min-h-[46px] w-full bg-[#0A0A0A] dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-[#0A0A0A] font-mono text-xs font-medium transition-colors"
+                className="min-h-[46px] w-full rounded-full bg-[var(--btn)] text-[var(--btnink)] hover:opacity-90 text-xs font-medium transition-opacity"
               >
                 Mengerti &amp; Tutup
               </button>
